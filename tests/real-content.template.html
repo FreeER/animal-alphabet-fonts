@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:"Fox Alphabet Ink";font-weight:400;src:url(data:font/ttf;base64,__FONT_B64__) format("truetype")}
+@font-face{font-family:"Fox Alphabet Ink";font-weight:700;src:url(data:font/ttf;base64,__FONT_BOLD_B64__) format("truetype")}
+.fox{font-family:"Fox Alphabet Ink",sans-serif;margin:0}
+.lab{font:600 11px var(--font-sans,sans-serif);letter-spacing:.06em;text-transform:uppercase;color:var(--muted-foreground,#888);margin:18px 0 6px}
+.box{padding:16px;border-radius:var(--radius,10px)}
+.poster{background:#f3ead8;color:#2b2118;text-align:center}
+.poster .fox{font-size:84px;line-height:1.1}
+.poster p.s{font:15px Georgia,serif;margin:6px 0 0}
+.card{background:#fff;color:#1d1b19;border:1px solid #ddd;text-align:center}
+.card .fox{font-size:52px}
+.sign{background:#3d5a40;color:#f6efe2}
+.sign .fox{font-size:40px}
+.cover{background:#c8561f;color:#fff6ea;width:220px;height:300px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between}
+.cover .fox{font-size:38px;line-height:1.1}
+.cover .a{font:13px Georgia,serif;letter-spacing:.1em}
+.menu{background:#1f1d1b;color:#f2e7d5}
+.menu .fox{font-size:44px}
+.menu ul{font:14px Georgia,serif;margin:8px 0 0;padding-left:18px;line-height:1.6}
+.body p{font-size:20px;line-height:1.5}
+.tight .fox{font-size:48px;line-height:1;border:1px dashed var(--border,#999)}
+.wrap{width:300px;border:1px dashed var(--border,#999)}
+.wrap .fox{font-size:44px;line-height:1.2}
+.nums .fox{font-size:34px;line-height:1.3;margin-bottom:6px}
+.row{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+</style></head><body>
+<div class="lab">Event poster: &lt;h1&gt; uses the real Bold</div>
+<div class="box poster"><h1 class="fox">Fox Fest</h1><p class="s">Saturday 14 June · 10am–4pm · Riverside Park</p></div>
+<div class="row">
+ <div style="flex:1;min-width:260px"><div class="lab">Greeting card</div><div class="box card"><p class="fox">Happy Birthday!</p></div>
+ <div class="lab">Door sign</div><div class="box sign"><p class="fox">Welcome to Juniper's Room</p></div></div>
+ <div><div class="lab">Book cover, 220px wide</div><div class="box cover"><p class="fox">The Fox Who Counted Stars</p><p class="a">A. N. AUTHOR</p></div></div>
+</div>
+<div class="lab">Café menu header + hours line</div>
+<div class="box menu"><p class="fox">Today's Specials</p><ul><li>Blackberry crumble — £4.50</li><li>Wild mushroom soup — £5.20</li></ul><p class="fox" style="font-size:30px;margin-top:10px">Open 9am–5pm · Tel: 01632 960 734</p></div>
+<div class="lab">Numbers, prices and punctuation</div>
+<div class="nums"><p class="fox">0123456789 &amp; £4.50 / $12 / €3</p><p class="fox">“Really?” she asked. “Yes — 100% foxes!” (Note: #1 @ 7:30…)</p></div>
+<div class="lab">Body text at 20px</div>
+<div class="body"><p class="fox">Foxes are small to medium-sized omnivores. They have a flattened skull, upright triangular ears, a pointed snout and a long bushy tail. Twelve species belong to the genus Vulpes, the true foxes.</p></div>
+<div class="row">
+ <div><div class="lab">Two lines at line-height 1</div><div class="tight"><p class="fox">Autumn in<br>the Woods</p></div></div>
+ <div><div class="lab">Phone-width wrap (300px)</div><div class="wrap"><p class="fox">Extraordinarily Mischievous Woodland Neighbours</p></div></div>
+</div>
+</body></html>

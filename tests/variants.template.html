@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:"Fox Alphabet Color";src:url(data:font/ttf;base64,__FOXC_B64__) format("truetype")}
+@font-face{font-family:"Cat Alphabet Color";src:url(data:font/ttf;base64,__CATC_B64__) format("truetype")}
+@font-face{font-family:"Cat Alphabet Color Black";src:url(data:font/ttf;base64,__CAT_BLACK_B64__) format("truetype")}
+/* Palette indices: 0 default coat, 1 default (dark page), 2.. other coats, last = Mixed */
+@font-palette-values --fox-arctic{font-family:"Fox Alphabet Color";base-palette:2}
+@font-palette-values --fox-silver{font-family:"Fox Alphabet Color";base-palette:3}
+@font-palette-values --fox-fennec{font-family:"Fox Alphabet Color";base-palette:4}
+@font-palette-values --fox-mixed{font-family:"Fox Alphabet Color";base-palette:5}
+@font-palette-values --cat-ginger{font-family:"Cat Alphabet Color";base-palette:2}
+@font-palette-values --cat-black{font-family:"Cat Alphabet Color";base-palette:3}
+@font-palette-values --cat-siamese{font-family:"Cat Alphabet Color";base-palette:4}
+@font-palette-values --cat-mixed{font-family:"Cat Alphabet Color";base-palette:5}
+/* Any coat on a dark page: same palette, entry 0 (the ink) overridden */
+@font-palette-values --cat-mixed-dark{font-family:"Cat Alphabet Color";base-palette:5;override-colors:0 #f3ede4}
+@font-palette-values --fox-mixed-dark{font-family:"Fox Alphabet Color";base-palette:5;override-colors:0 #f3ede4}
+.fx{font-family:"Fox Alphabet Color"}.ct{font-family:"Cat Alphabet Color"}
+.row{display:flex;align-items:baseline;gap:10px;margin:0}
+.row p{margin:0;font-size:40px;line-height:1.15}
+.tag{font:600 11px var(--font-sans,sans-serif);letter-spacing:.05em;text-transform:uppercase;color:#888;width:96px;flex:none}
+.page{background:#fbf8f2;color:#1d1b19;padding:12px 16px;border-radius:var(--radius,10px)}
+.dark{background:#1e1d22;color:#f3ede4;padding:12px 16px;border-radius:var(--radius,10px);margin-top:10px}
+.dark .tag{color:#aaa}
+</style></head><body>
+<div class="page">
+<div class="row"><span class="tag">Red (default)</span><p class="fx">Fox Den</p><span class="tag">Grey tabby</span><p class="ct">Cat Nap</p></div>
+<div class="row"><span class="tag">Arctic</span><p class="fx" style="font-palette:--fox-arctic">Fox Den</p><span class="tag">Ginger</span><p class="ct" style="font-palette:--cat-ginger">Cat Nap</p></div>
+<div class="row"><span class="tag">Silver</span><p class="fx" style="font-palette:--fox-silver">Fox Den</p><span class="tag">Black</span><p class="ct" style="font-palette:--cat-black">Cat Nap</p></div>
+<div class="row"><span class="tag">Fennec</span><p class="fx" style="font-palette:--fox-fennec">Fox Den</p><span class="tag">Siamese</span><p class="ct" style="font-palette:--cat-siamese">Cat Nap</p></div>
+<div class="row"><span class="tag">Mixed</span><p class="fx" style="font-palette:--fox-mixed">Hello Friends</p></div>
+<div class="row"><span class="tag">Mixed</span><p class="ct" style="font-palette:--cat-mixed">Hello Friends</p></div>
+<div class="row"><span class="tag">Standalone file, no CSS</span><p style="font-family:'Cat Alphabet Color Black'">Black Cat</p></div>
+</div>
+<div class="dark">
+<div class="row"><span class="tag">Mixed, dark page</span><p class="fx" style="font-palette:--fox-mixed-dark">Night Foxes</p></div>
+<div class="row"><span class="tag">Mixed, dark page</span><p class="ct" style="font-palette:--cat-mixed-dark">Night Cats</p></div>
+</div>
+</body></html>

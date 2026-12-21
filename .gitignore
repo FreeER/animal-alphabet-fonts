@@ -6,3 +6,5 @@ __pycache__/
 tests/*.html
 !tests/*.template.html
 tests/out/
+# study renders (hundreds of MB of SVG/PNG rounds); current previews are studies/*.png
+studies/renders/

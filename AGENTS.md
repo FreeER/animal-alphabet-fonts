@@ -135,6 +135,33 @@ filter that browsers render jaggedly; share the PNGs.
 
 ## Status (2026-12-21)
 
+In progress: two NEW font sets beside the released ones (user: three separate sets;
+the released Fox/Cat/Puppy/Devil/Skeleton Alphabet fonts stay as they are). Studies
+in `studies/` (not built into fonts yet):
+- Poses (detailed): `studies/rig.py fox|cat LETTERS --detail` > SVG. A posable animal
+  rig (head with muzzle/ears, tubes for body, jointed legs, feet, tails) in natural
+  postures that loosely look like each letter; several letters are two animals with
+  separate outlines (A hug, H high five, M bowing, U, W, X, Z); props in their own
+  style (cat: scratching post/plank, fox: tree trunk/branch; planned puppy fence or
+  kennel, devil pitchfork or dead tree, skeleton gravestone/iron fence). Polished
+  rendering (`styled`): fur fill, underside shade, white patches, fox socks/ear
+  tips, cat tabby stripes and pink inner ears, irises, fillet at joints. Lessons from
+  the user: keep animals natural (no stick legs, no kangaroo sitting, no camel), the
+  pose must make the letter, not a head stuck on the letter; heads big enough.
+  Rejected: tube_smooth (offset outlines broke on tight curves).
+- Simple (line, close to the meme's look but our own letters): `studies/minimal.py
+  cat|fox LETTERS`. Monoline pen strokes with a slight waver, one stretch of a stroke
+  is a cat's head top (two pointy ears ~0.6 of the head width, a soft dip) with two
+  big dot eyes just below. Lessons: no ruler-straight lines or faceted curves; heads
+  cramped on short arms (K) or in small boxes (E) look bad; eyes on a stroke vanish.
+  Cat first; fox, puppy, devil, skeleton after the cat is right.
+  Status 2026-12-21: all five simple alphabets done after 25+ review rounds
+  (`studies/renders/simple/final-{cat,fox,dog,devil,skel}.png`, generator
+  `studies/minimal.py`, full log and a 17-point pitfall checklist in
+  `studies/PROGRESS-simple.md`). Poses set: fox + cat through three agent phases
+  (latest `studies/renders/p3r7-*`, log `studies/PROGRESS-poses.md`); not built
+  into fonts yet, puppy/devil/skeleton poses not started.
+
 v2.600 skeleton + per-creature emoji (user: "a skeleton one after :D", then "not a
 skeleton cat, human-ish skeleton ... spooky gothy themed ... not animal"). Fifth
 creature `OPTS["animal"] = "skel"`, families "Skeleton Alphabet …"

@@ -63,9 +63,20 @@ COATS = {
                         shade="#e3cfae", sock="#5a4032"),
     },
 }
-DEFAULT_COAT = {"fox": "Red", "cat": "Grey tabby"}
+COATS["dog"] = {   # puppies: ears are the floppy flaps (own role), sock = legs (Beagle: white socks)
+    "Golden": dict(fur="#e3a857", light="#fff4e0", ear="#c98a3c", detail=INK, pink=_PINK, bean=INK,
+                   shade="#c98f45", sock="#e3a857"),
+    "Beagle": dict(fur="#c98a45", light="#ffffff", ear="#5a3b28", detail=INK, pink=_PINK, bean=INK,
+                   shade="#a86f33", sock="#ffffff"),
+    "Chocolate": dict(fur="#7b4b2a", light="#b58a62", ear="#5e3820", detail=INK, pink=_PINK, bean=INK,
+                      shade="#633b20", sock="#7b4b2a"),
+    "Black": dict(fur="#2f2b2b", light="#5a5452", ear="#242020", detail="#e8d9b0", pink=_PINK, bean=INK,
+                  shade="#221f1f", sock="#2f2b2b"),
+}
+DEFAULT_COAT = {"fox": "Red", "cat": "Grey tabby", "dog": "Golden"}
 # "Mixed": every letter gets one of these coats by its slot (a mixed litter).
-MIXED = {"fox": ["Red", "Arctic", "Silver", "Fennec"], "cat": ["Ginger", "Grey tabby", "Black", "Siamese"]}
+MIXED = {"fox": ["Red", "Arctic", "Silver", "Fennec"], "cat": ["Ginger", "Grey tabby", "Black", "Siamese"],
+         "dog": ["Golden", "Beagle", "Chocolate", "Black"]}
 SLOTS = 4
 PALETTES = {a: COATS[a][DEFAULT_COAT[a]] for a in COATS}
 
@@ -104,6 +115,31 @@ def rotate_about(deg, x, y):
 
 
 CAT_EAR = 0.68   # cat ears: apex pulled toward the base midpoint (shorter, wider-looking ears)
+CHIN = {"fox": 0.72, "cat": 0.62, "dog": 0.66}   # head outline: chin depth below the ear line, × head width
+
+
+def _dog_ear(o, apex, i, anchor):
+    """Puppy ear: a low rounded dome on the head line (returned as the stroke segment) and a
+    floppy flap hanging outward over the side (ear colour, own outline)."""
+    (ox, oy), (ax, ay), (ix, iy) = o, apex, i
+    if anchor == "i" or (anchor == "mid" and abs(ix - ax) < abs(ox - ax)):
+        (ox, oy), (ix, iy), swapped = (ix, iy), (ox, oy), True     # make (ox, oy) the outer base
+    else:
+        swapped = False
+    span, height = abs(ix - ox), abs(ay - min(oy, iy))
+    hd = max(3.0, 0.3 * height)
+    out = 1 if ox > ix else -1
+    dome = (f"M{f(ox)},{f(oy)} C{f(ox)},{f(oy - 1.3 * hd)} {f(ix)},{f(iy - 1.3 * hd)} {f(ix)},{f(iy)} Z")
+    add("fur", dome)
+    tx, ty = ox + out * 0.32 * span, max(oy, iy) + 0.55 * height          # tip of the flap
+    px, py = ox + (ix - ox) * 0.3, min(oy, iy) - 0.9 * hd                  # where it folds over the dome
+    flap = (f"M{f(px)},{f(py)} C{f(px + out * 0.45 * span)},{f(py - 0.15 * height)} {f(tx + out * 0.12 * span)},{f(ty - 0.45 * height)} "
+            f"{f(tx)},{f(ty)} C{f(tx - out * 0.2 * span)},{f(ty + 0.06 * height)} {f(ox - out * 0.12 * span)},{f(oy + 0.25 * height)} "
+            f"{f(ox - out * 0.05 * span)},{f(oy)} C{f(ox - out * 0.02 * span)},{f(oy - 0.6 * hd)} {f(px - out * 0.1 * span)},{f(py + 0.2 * hd)} {f(px)},{f(py)} Z")
+    add("ear", flap)
+    add("ink", flap)
+    a, b = ((ix, iy), (ox, oy)) if swapped else ((ox, oy), (ix, iy))
+    return f" C{f(a[0])},{f(a[1] - 1.3 * hd)} {f(b[0])},{f(b[1] - 1.3 * hd)} {f(b[0])},{f(b[1])}"
 
 
 def ear(o, apex, i, anchor="mid"):
@@ -115,6 +151,8 @@ def ear(o, apex, i, anchor="mid"):
     """
     (ox, oy), (ax, ay), (ix, iy) = o, apex, i
     EAR_BASE.append(min(oy, iy))   # the higher base: face colour reaches up to it, no page gap
+    if OPTS["animal"] == "dog":
+        return _dog_ear(o, apex, i, anchor)
     if OPTS["animal"] == "cat":
         mx, my = {"o": (ox, oy), "i": (ix, iy)}.get(anchor, ((ox + ix) / 2, (oy + iy) / 2))
         ax, ay = mx + (ax - mx) * CAT_EAR, my + (ay - my) * CAT_EAR
@@ -152,7 +190,7 @@ def ears(xa, xb, y, h=20):
 #   alternates: "text" swaps in TEXT_GLYPHS, simpler letters that small sizes need
 #   detail:     detailed gesture animals (display cuts); simple ones at text sizes
 #   punct_scale: paws and solid punctuation tails grow at text sizes (specks at 16 px otherwise)
-#   animal:     "fox" or "cat" (ears, head shape, face, tails; letter skeletons are shared)
+#   animal:     "fox", "cat" or "dog" (the puppy): ears, head shape, face, tails; letter skeletons are shared
 DEFAULT_OPTS = {"eyes": "almond", "snout": True, "face_scale": 1.0, "tail_scale": 1.0, "alternates": None, "detail": True, "punct_scale": 1.0,
                 "animal": "fox"}
 OPTS = dict(DEFAULT_OPTS)
@@ -163,6 +201,8 @@ def face(cx, cy, s=12, whisk=1.05):
     s *= OPTS["face_scale"]
     if OPTS["animal"] == "cat":
         return cat_face(cx, cy, s, whisk)
+    if OPTS["animal"] == "dog":
+        return dog_face(cx, cy, s)
     ex, ey = 0.42 * s, -0.08 * s
     ny = cy + 0.62 * s
     # Colour only: orange face reaching up to the ears and narrowing to the snout,
@@ -193,6 +233,28 @@ def fur_top(cy, s):
     to belong to this face, else a little above the eyes."""
     near = [y for y in EAR_BASE if cy - 2.2 * s <= y <= cy - 0.5 * s]
     return max(near) if near else cy - 0.75 * s
+
+
+def dog_face(cx, cy, s):
+    """Puppy face: round eyes, a big black nose on a wide muzzle, a little smile."""
+    ex, ey = 0.42 * s, -0.12 * s
+    top, w = fur_top(cy, s), 0.9 * s
+    add("fur", f"M{f(cx - w)},{f(top)} L{f(cx + w)},{f(top)} C{f(cx + 1.0 * s)},{f(cy + 0.35 * s)} {f(cx + 0.65 * s)},{f(cy + 0.85 * s)} "
+               f"{f(cx)},{f(cy + 0.85 * s)} C{f(cx - 0.65 * s)},{f(cy + 0.85 * s)} {f(cx - 1.0 * s)},{f(cy + 0.35 * s)} {f(cx - w)},{f(top)} Z")
+    add("light", ellipse_d(cx, cy + 0.44 * s, 0.52 * s, 0.34 * s))                # muzzle
+    for sign in (-1, 1):
+        rx, ry = (0.15 * s, 0.15 * s) if OPTS["eyes"] == "dots" else (0.13 * s, 0.16 * s)
+        add("inkfill", ellipse_d(cx + sign * ex, cy + ey, rx, ry))
+    ny = cy + 0.3 * s
+    add("inkfill", f"M{f(cx - 0.2 * s)},{f(ny - 0.07 * s)} C{f(cx - 0.2 * s)},{f(ny - 0.16 * s)} {f(cx + 0.2 * s)},{f(ny - 0.16 * s)} "
+                   f"{f(cx + 0.2 * s)},{f(ny - 0.07 * s)} C{f(cx + 0.2 * s)},{f(ny + 0.04 * s)} {f(cx + 0.06 * s)},{f(ny + 0.12 * s)} "
+                   f"{f(cx)},{f(ny + 0.12 * s)} C{f(cx - 0.06 * s)},{f(ny + 0.12 * s)} {f(cx - 0.2 * s)},{f(ny + 0.04 * s)} "
+                   f"{f(cx - 0.2 * s)},{f(ny - 0.07 * s)} Z")                     # big nose
+    if OPTS["snout"]:
+        my = ny + 0.14 * s
+        add("thin", f"M{f(cx)},{f(my - 0.02 * s)} L{f(cx)},{f(my + 0.1 * s)} "
+                    f"M{f(cx - 0.28 * s)},{f(my + 0.1 * s)} Q{f(cx - 0.14 * s)},{f(my + 0.24 * s)} {f(cx)},{f(my + 0.1 * s)} "
+                    f"Q{f(cx + 0.14 * s)},{f(my + 0.24 * s)} {f(cx + 0.28 * s)},{f(my + 0.1 * s)}")
 
 
 def cat_face(cx, cy, s, whisk=1.05):
@@ -227,6 +289,8 @@ def head(cx, cy, w):
     add("fur", d)
     if OPTS["animal"] == "cat":   # smaller, higher face; whiskers reach past the head outline
         face(cx, cy + 0.2 * w, 0.32 * w, whisk=0.74 / 0.32)
+    elif OPTS["animal"] == "dog":
+        face(cx, cy + 0.2 * w, 0.36 * w)
     else:
         face(cx, cy + 0.24 * w, 0.38 * w)
     return d, chin
@@ -237,6 +301,9 @@ PLUME = ("M0,0 C5,-9 14,-16 24,-19.5 L22.5,-16.5 C30,-22 39,-24 47,-23.2 L45,-20
 # Cat tail: one thin pen line that waves and hooks over at the end.
 CAT_TAIL = "M0,0 C14,-1 22,-12 34,-18 C46,-24 60,-20 60,-10 C60,-3 53,-1 50,-6"
 CAT_TAIL_END = (57, -14)   # where a solid (punctuation) cat tail gets its round "bean"
+# Puppy tail: short, thick, swept up in a curve with a rounded tip (a wagging tail).
+DOG_TAIL = "M0,-3 C14,-6 25,-15 29,-29 C30,-35 37,-35 37,-29 C35,-11 21,4 0,4 Z"
+DOG_TAIL_END = (33.5, -31)
 TIP = "M48.5,-21 C55,-20.6 60.5,-18.8 66,-16 C61,-10 56,-5 50,-2 C55,-8 54.5,-15 48.5,-21 Z"
 
 
@@ -246,6 +313,11 @@ def tail(x, y, angle, s=1.0, flip=False):
     if OPTS["animal"] == "cat":
         tf = Transform().translate(x, y).rotate(math.radians(angle)).scale(s * 1.05, -s if flip else s)
         add("ink", CAT_TAIL, tf)
+        return
+    if OPTS["animal"] == "dog":
+        tf = Transform().translate(x, y).rotate(math.radians(angle)).scale(s * 1.15, (-s if flip else s) * 1.15)
+        add("fur", DOG_TAIL, tf)
+        add("ink", DOG_TAIL, tf)
         return
     sy = (-s if flip else s) * 1.3
     tf = Transform().translate(x, y).rotate(math.radians(angle)).scale(s, sy)
@@ -351,10 +423,10 @@ def _k():
 
 @glyph("L")
 def _l():
-    cat = OPTS["animal"] == "cat"
-    hd, chin = head(64, 91 if cat else 89, 22)        # chin rests on the bar
+    animal = OPTS["animal"]
+    hd, chin = head(64, 105 - CHIN[animal] * 22 + 0.8, 22)   # chin rests on the bar
     d = "M28,48 L28,105 L82,105 " + hd
-    tail(28, 48, -80, 0.61, flip=cat)                 # cat: curl away, not a shepherd's crook
+    tail(28, 48, -80, 0.61, flip=animal != "fox")            # cat/puppy: curl away, not a crook
     return d
 
 
@@ -584,6 +656,19 @@ def minitail(x, y, angle, sx, sy=None, flip=False, solid=False, head=False):
     if solid:
         sx, sy = sx * OPTS["punct_scale"], sy * OPTS["punct_scale"]
     tf = Transform().translate(x, y).rotate(math.radians(angle)).scale(sx, -sy if flip else sy)
+    if OPTS["animal"] == "dog":
+        # Short thick puppy tail (stretched to the plume's length); solid marks get a round end.
+        tf = Transform().translate(x, y).rotate(math.radians(angle)).scale(sx * 1.7, (-sy if flip else sy) * 1.25)
+        if solid:
+            add("mark", DOG_TAIL, tf)
+            if head:
+                bx, by = tf.transformPoint(DOG_TAIL_END)
+                r = 2.4 + 6.5 * min(sx, sy)
+                add("mark", ellipse_d(bx, by, r, r))
+        else:
+            add("fur", DOG_TAIL, tf)
+            add("ink", DOG_TAIL, tf)
+        return
     if OPTS["animal"] == "cat":
         # Thin curling tail; standalone marks get a round bean at the curl so they keep
         # a comma's heavy head.
@@ -612,8 +697,15 @@ def minitail(x, y, angle, sx, sy=None, flip=False, solid=False, head=False):
 
 
 def fox_head_d(cx, cy, w, ear=0.62):
-    """Path of a head outline (fox: V chin, cat: round chin); registers the ear fills. Returns (d, chin)."""
+    """Path of a head outline (fox: V chin, cat: round chin, puppy: broad round jaw);
+    registers the ear fills. Returns (d, chin)."""
     l, r = cx - w / 2, cx + w / 2
+    if OPTS["animal"] == "dog":
+        chin = (cx, cy + CHIN["dog"] * w)
+        d = f"M{f(l)},{f(cy)}" + ears(l, r, cy, ear * w) + (
+            f" C{f(r + 0.1 * w)},{f(cy + 0.32 * w)} {f(cx + 0.42 * w)},{f(chin[1])} {f(cx)},{f(chin[1])}"
+            f" C{f(cx - 0.42 * w)},{f(chin[1])} {f(l - 0.1 * w)},{f(cy + 0.32 * w)} {f(l)},{f(cy)} Z")
+        return d, chin
     if OPTS["animal"] == "cat":
         chin = (cx, cy + 0.62 * w)
         d = f"M{f(l)},{f(cy)}" + ears(l, r, cy, ear * w) + (
@@ -665,9 +757,19 @@ def _question():
     return "M33,52 C33,42 36,37 41,36" + ears(41, 61, 36, 13) + " C66,37 69,43 69,50 C69,62 52,64 51,76 L51,84"
 
 
+def _floppy_ear_mark(x):
+    """Puppy straight quote: one floppy ear hanging from cap height."""
+    d = f"M{f(x)},{f(31)} C{f(x + 8)},{f(29)} {f(x + 11)},{f(39)} {f(x + 9)},{f(51)} C{f(x + 8)},{f(57)} {f(x + 2)},{f(58)} {f(x + 1)},{f(52)} C{f(x)},{f(44)} {f(x - 1)},{f(36)} {f(x)},{f(31)} Z"
+    add("ear", d)
+    add("ink", d)
+
+
 @glyph("'")
 def _quotesingle():
     # One fox ear (the cat ear is shortened, so its apex starts higher to reach cap height).
+    if OPTS["animal"] == "dog":
+        _floppy_ear_mark(46)
+        return ""
     ay = 17 if OPTS["animal"] == "cat" else 30
     return "M44,58" + ear((44, 58), (47, ay), (57, 58)) + " Z"
 
@@ -675,6 +777,10 @@ def _quotesingle():
 @glyph('"')
 def _quotedbl():
     # A pair of fox ears.
+    if OPTS["animal"] == "dog":
+        _floppy_ear_mark(36)
+        _floppy_ear_mark(56)
+        return ""
     ay = 17 if OPTS["animal"] == "cat" else 30
     return "M33,58" + ear((33, 58), (35, ay), (46, 58)) + " Z M54,58" + ear((54, 58), (65, ay), (67, 58)) + " Z"
 
@@ -705,8 +811,21 @@ def _quotedblleft():
     return ""
 
 
+def bone_d(x0, x1, y, r):
+    """A dog bone from x0 to x1 (knobbed ends), thickness ~1.2 r."""
+    k = 0.62 * r
+    return (f"M{f(x0 + 1.3 * r)},{f(y - 0.6 * r)} L{f(x1 - 1.3 * r)},{f(y - 0.6 * r)} "
+            f"A{f(k)},{f(k)} 0 1,1 {f(x1 - 0.4 * r)},{f(y)} A{f(k)},{f(k)} 0 1,1 {f(x1 - 1.3 * r)},{f(y + 0.6 * r)} "
+            f"L{f(x0 + 1.3 * r)},{f(y + 0.6 * r)} A{f(k)},{f(k)} 0 1,1 {f(x0 + 0.4 * r)},{f(y)} "
+            f"A{f(k)},{f(k)} 0 1,1 {f(x0 + 1.3 * r)},{f(y - 0.6 * r)} Z")
+
+
 def dash(x0, x1, y=72):
-    """A tail lying flat from x0 to x1, white tip at the right."""
+    """A tail lying flat from x0 to x1, white tip at the right (a puppy gets a bone)."""
+    if OPTS["animal"] == "dog":
+        r = 5.2 * OPTS["punct_scale"]
+        add("mark", bone_d(x0 - 1, x1 + 1, y, r))
+        return
     minitail(x0, y + 3, 0, (x1 - x0) / 66, 0.34, solid=True)
 
 
@@ -765,7 +884,7 @@ def _bullet():
     add("mark", d)
     for sign in (-1, 1):
         x, y = cx + sign * 0.16 * w, cy + 0.21 * w
-        if OPTS["animal"] == "cat":  # round cat eyes; the fox's slanted ones looked angry on a cat
+        if OPTS["animal"] in ("cat", "dog"):  # round eyes; the fox's slanted ones looked angry on a cat
             add("cut", ellipse_d(x, y, 0.06 * w, 0.075 * w))
         else:
             add("cut", ellipse_d(x, y, 0.085 * w, 0.04 * w), rotate_about(-sign * 24, x, y))
@@ -1056,20 +1175,32 @@ def emoji_face(eyes="dot", mouth="smile", extras=(), tilt=0, animal=None):
     k = FEATURE_K
     with _Animal(animal), _Tilt(tilt):
         cat = OPTS["animal"] == "cat"
+        dog = OPTS["animal"] == "dog"
         cx = 50
-        if cat:
+        if dog:
+            cy, w, ear = 52, 78, 0.42
+            ey, edx, ny, my, mw = cy + 0.15 * w, 0.2 * w, cy + 0.33 * w, cy + 0.41 * w, 9
+        elif cat:
             cy, w, ear = 56, 76, 0.5
             ey, edx, ny, my, mw = cy + 0.12 * w, 0.2 * w, cy + 0.3 * w, cy + 0.36 * w, 9
         else:
             cy, w, ear = 46, 80, 0.34
             ey, edx, ny, my, mw = cy + 0.17 * w, 0.2 * w, cy + 0.38 * w, cy + 0.45 * w, 8
-        top = cy - ear * w * 1.15 * (CAT_EAR if cat else 1)   # ear tips
+        top = cy - ear * w * 1.15 * (CAT_EAR if cat else 0.35 if dog else 1)   # ear tips
         d, chin = fox_head_d(cx, cy, w, ear)
         add("fur", d)
         add("ink", d)
         if "red_face" in extras:
             add("red", d)
-        if cat:
+        if dog:
+            add("light", ellipse_d(cx, cy + 0.37 * w, 0.31 * w, 0.2 * w))
+            with _Scale(k, cx, ny):   # big shiny puppy nose
+                add("inkfill", f"M{f(cx - 4.4)},{f(ny - 1.4)} C{f(cx - 4.4)},{f(ny - 3.6)} {f(cx + 4.4)},{f(ny - 3.6)} {f(cx + 4.4)},{f(ny - 1.4)} "
+                               f"C{f(cx + 4.4)},{f(ny + 1)} {f(cx + 1.3)},{f(ny + 2.8)} {f(cx)},{f(ny + 2.8)} "
+                               f"C{f(cx - 1.3)},{f(ny + 2.8)} {f(cx - 4.4)},{f(ny + 1)} {f(cx - 4.4)},{f(ny - 1.4)} Z")
+                add("light", ellipse_d(cx - 1.6, ny - 1.6, 1.1, 0.7))
+                add("cut", ellipse_d(cx - 1.6, ny - 1.6, 1.1, 0.7))
+        elif cat:
             add("light", ellipse_d(cx, cy + 0.34 * w, 0.27 * w, 0.17 * w))
             with _Scale(k, cx, ny):
                 add("bean", f"M{f(cx - 3.2)},{f(ny - 1.6)} L{f(cx + 3.2)},{f(ny - 1.6)} L{f(cx)},{f(ny + 2.2)} Z")
@@ -1158,6 +1289,12 @@ def _one_eye(kind, side, sign, x, y):
 def _mouth(kind, cx, y, w, cat):
     if kind == "smile":
         feature(f"M{f(cx - w)},{f(y - 1)} Q{f(cx)},{f(y + 6)} {f(cx + w)},{f(y - 1)}")
+    elif kind == "pant":   # 🐶: happy open mouth, tongue out
+        add("inkfill", f"M{f(cx - 0.8 * w)},{f(y - 1)} Q{f(cx)},{f(y + 1)} {f(cx + 0.8 * w)},{f(y - 1)} "
+                       f"Q{f(cx + 0.7 * w)},{f(y + 6)} {f(cx)},{f(y + 6)} Q{f(cx - 0.7 * w)},{f(y + 6)} {f(cx - 0.8 * w)},{f(y - 1)} Z")
+        colored("pink", f"M{f(cx - 3)},{f(y + 3)} L{f(cx + 3)},{f(y + 3)} L{f(cx + 3)},{f(y + 8)} "
+                        f"Q{f(cx + 3)},{f(y + 11)} {f(cx)},{f(y + 11)} Q{f(cx - 3)},{f(y + 11)} {f(cx - 3)},{f(y + 8)} Z", outline="thin")
+        add("cut", f"M{f(cx - 3)},{f(y + 3)} L{f(cx + 3)},{f(y + 3)} L{f(cx + 3)},{f(y + 8)} L{f(cx - 3)},{f(y + 8)} Z")
     elif kind == "smirk":  # 😉: one corner up
         feature(f"M{f(cx - w)},{f(y)} Q{f(cx)},{f(y + 5)} {f(cx + w)},{f(y - 3)}")
     elif kind == "small":
@@ -1270,6 +1407,7 @@ FACES = {
     "\U0001F914": dict(eyes="think", mouth="hmm", extras=("paw_chin",)),               # 🤔
     "\U0001F98A": dict(eyes="dot", mouth="none", animal="fox"),                        # 🦊
     "\U0001F431": dict(eyes="tall", mouth="cat", animal="cat"),                        # 🐱
+    "\U0001F436": dict(eyes="tall", mouth="pant", animal="dog"),                       # 🐶
 }
 
 for _ch, _kw in FACES.items():
@@ -1381,7 +1519,7 @@ def _thumbs_up():                                                   # 👍
         colored("fur", "M31,68 C27,52 28,36 35,27 C39,22 47,23 45,30 C41,38 40,52 43,68 Z")   # tail up, hooked tip
     else:
         tail(37, 68, -96, 0.66, flip=True)                         # bushy tail straight up
-    hd, chin = head(75, 61 if cat else 58, 30)                      # head sits on the chest
+    hd, chin = head(75, {"cat": 61, "dog": 60}.get(OPTS["animal"], 58), 30)   # head sits on the chest
     add("ink", hd)
     return ""
 
@@ -1438,11 +1576,13 @@ def _posing_animal(pose):
 # tail and shading. Colour roles: shade (darker fur), sock (fox legs, Siamese
 # points), iris (eye colour, per animal).
 
-IRIS = {"fox": "#d9932b", "cat": "#8fbf4f"}
+IRIS = {"fox": "#d9932b", "cat": "#8fbf4f", "dog": "#7a4a22"}
 
 
 def _rich_head(cx, cy, w):
     """Detailed head with face. Draws its fills, features and outline; returns (d, chin)."""
+    if OPTS["animal"] == "dog":
+        return _rich_dog_head(cx, cy, w)
     cat = OPTS["animal"] == "cat"
     l, r = cx - w / 2, cx + w / 2
     eh = (0.62 if cat else 0.5) * w
@@ -1511,6 +1651,41 @@ def _rich_head(cx, cy, w):
         add("thin", f"M{f(cx)},{f(ny + 0.04 * w)} L{f(cx)},{f(my)} "
                     f"M{f(cx - 0.07 * w)},{f(my + 0.03 * w)} Q{f(cx - 0.03 * w)},{f(my + 0.05 * w)} {f(cx)},{f(my)} "
                     f"Q{f(cx + 0.03 * w)},{f(my + 0.05 * w)} {f(cx + 0.07 * w)},{f(my + 0.03 * w)}")
+    return d, chin
+
+
+def _rich_dog_head(cx, cy, w):
+    """Detailed puppy head: floppy ears, broad jaw, white muzzle, round brown eyes with a
+    highlight, big shiny nose, a smile and a few fur strokes."""
+    d, chin = fox_head_d(cx, cy, w, 0.5)
+    add("fur", d)
+    add("ink", d)
+    add("light", ellipse_d(cx, cy + 0.42 * w, 0.24 * w, 0.17 * w))                     # muzzle
+    add("shade", ellipse_d(cx, cy + 0.1 * w, 0.06 * w, 0.12 * w))                       # brow stripe
+    ey, edx = cy + 0.22 * w, 0.19 * w
+    for sign in (-1, 1):
+        x = cx + sign * edx
+        add("iris", ellipse_d(x, ey, 0.075 * w, 0.08 * w))
+        add("thin", ellipse_d(x, ey, 0.075 * w, 0.08 * w))
+        add("inkfill", ellipse_d(x, ey + 0.005 * w, 0.045 * w, 0.05 * w))             # round pupil
+        hl = ellipse_d(x - 0.025 * w, ey - 0.025 * w, 0.018 * w, 0.018 * w)
+        add("light", hl)
+        add("cut", hl)
+        add("thin", f"M{f(x - sign * 0.06 * w)},{f(ey - 0.12 * w)} Q{f(x)},{f(ey - 0.15 * w)} {f(x + sign * 0.07 * w)},{f(ey - 0.11 * w)}")
+    ny = cy + 0.37 * w
+    add("inkfill", f"M{f(cx - 0.085 * w)},{f(ny - 0.02 * w)} C{f(cx - 0.085 * w)},{f(ny - 0.07 * w)} {f(cx + 0.085 * w)},{f(ny - 0.07 * w)} "
+                   f"{f(cx + 0.085 * w)},{f(ny - 0.02 * w)} C{f(cx + 0.085 * w)},{f(ny + 0.03 * w)} {f(cx + 0.03 * w)},{f(ny + 0.06 * w)} "
+                   f"{f(cx)},{f(ny + 0.06 * w)} C{f(cx - 0.03 * w)},{f(ny + 0.06 * w)} {f(cx - 0.085 * w)},{f(ny + 0.03 * w)} "
+                   f"{f(cx - 0.085 * w)},{f(ny - 0.02 * w)} Z")
+    hl = ellipse_d(cx - 0.03 * w, ny - 0.035 * w, 0.025 * w, 0.014 * w)
+    add("light", hl)
+    add("cut", hl)
+    my = ny + 0.08 * w
+    add("thin", f"M{f(cx)},{f(ny + 0.06 * w)} L{f(cx)},{f(my)} "
+                f"M{f(cx - 0.11 * w)},{f(my + 0.02 * w)} Q{f(cx - 0.055 * w)},{f(my + 0.07 * w)} {f(cx)},{f(my)} "
+                f"Q{f(cx + 0.055 * w)},{f(my + 0.07 * w)} {f(cx + 0.11 * w)},{f(my + 0.02 * w)}")
+    for sign in (-1, 1):                                                                # cheek fur
+        add("thin", f"M{f(cx + sign * 0.36 * w)},{f(cy + 0.3 * w)} L{f(cx + sign * 0.31 * w)},{f(cy + 0.34 * w)}")
     return d, chin
 
 
@@ -1762,6 +1937,16 @@ def _sitting_cat(black=False):
     return ""
 
 
+@glyph("\U0001F415")
+def _dog():                                                         # 🐕
+    with _Animal("dog"):
+        if OPTS["detail"]:
+            _rich_sitting(None)
+        else:
+            _posing_animal(None)
+    return ""
+
+
 @glyph("\U0001F408")
 def _cat():                                                         # 🐈
     if OPTS["detail"]:
@@ -1776,6 +1961,14 @@ def _black_square():                                                # ⬛
     # On its own ⬛ is a hiding place: the cat peeks out of a cardboard box, the
     # fox out of its den (a dark burrow, keeping the black). Inside 🐈‍⬛ the
     # joined glyph is used instead, so this never shows there.
+    if OPTS["animal"] == "dog":    # a puppy peeking out of its kennel
+        PAINTER[0] = True
+        colored("tan", "M16,58 L84,58 L84,104 L16,104 Z")                         # walls
+        add("thin", "M16,70 L84,70 M16,82 L84,82 M16,94 L84,94")                  # planks
+        colored("red", "M8,60 L50,26 L92,60 L86,64 L50,35 L14,64 Z")              # roof
+        add("inkfill", "M34,104 L34,82 C34,66 66,66 66,82 L66,104 Z")             # doorway
+        _Animal_dog_head_peek()
+        return ""
     if OPTS["animal"] == "cat":
         colored("fur", "M30,57 C30,36 70,36 70,57 Z")               # head above the box rim
         add("ink", "M30,57 C30,36 70,36 70,57")
@@ -1801,6 +1994,17 @@ def _black_square():                                                # ⬛
             add("cut", e)
         feature("M14,96 L20,92 M80,92 L86,96 M30,64 L34,62")               # pebbles / grass
     return ""
+
+
+def _Animal_dog_head_peek():
+    """Puppy head in the kennel doorway: round head, floppy ears, eyes, big nose."""
+    colored("ear", "M38,86 C33,88 31,98 34,104 L40,104 C40,98 41,92 42,88 Z")
+    colored("ear", "M62,86 C67,88 69,98 66,104 L60,104 C60,98 59,92 58,88 Z")
+    colored("fur", "M38,104 C36,92 40,80 50,80 C60,80 64,92 62,104 Z")
+    add("light", ellipse_d(50, 98, 6.5, 4.5))
+    for x in (45, 55):
+        add("inkfill", ellipse_d(x, 90, 1.8, 2.1))
+    add("inkfill", ellipse_d(50, 95.5, 2.8, 2))
 
 
 def _bandage(cx, cy, length, deg):
@@ -1857,10 +2061,11 @@ TONE_MODIFIERS = (0x1F3FB, 0x1F3FC, 0x1F3FD, 0x1F3FE, 0x1F3FF)
 TONES = {   # light -> dark, one per modifier
     "fox": ["#f3e6cf", "#e6c28c", "#e9772e", "#9a5b34", "#3f3d44"],   # arctic cream, fennec, red, brown, dark
     "cat": ["#f1e2c8", "#f0a04b", "#a9a8b6", "#7d6250", "#3a3940"],   # cream, ginger, grey tabby, brown tabby, black
+    "dog": ["#f3e6cf", "#e3a857", "#c98a45", "#7b4b2a", "#2f2b2b"],   # cream, golden, tan, chocolate, black
 }
 
 EMOJI = "".join(FACES) + "❤♥\U0001F495\U0001F494✨⭐\U0001F525\U0001F4AF\U0001F389✅✔" \
-        "\U0001F44D\U0001F64F\U0001F44F\U0001F44B\U0001F43E\U0001F408\u2B1B\U0001FA79"
+        "\U0001F44D\U0001F64F\U0001F44F\U0001F44B\U0001F43E\U0001F408\U0001F415\u2B1B\U0001FA79"
 
 
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -1971,6 +2176,8 @@ def build_sheet(mono=False, chars=LETTERS, cols=6, cell=110, pad=40, coat=None):
 if __name__ == "__main__":
     if "--cat" in sys.argv:
         OPTS["animal"] = "cat"
+    if "--dog" in sys.argv:
+        OPTS["animal"] = "dog"
     chars = DIGITS + PUNCT if "--extras" in sys.argv else EMOJI if "--emoji" in sys.argv else LETTERS
     coat = sys.argv[sys.argv.index("--coat") + 1] if "--coat" in sys.argv else None   # e.g. --coat Arctic / Mixed
     sys.stdout.write(build_sheet(mono="--mono" in sys.argv, chars=chars,

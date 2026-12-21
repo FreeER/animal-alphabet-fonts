@@ -1,4 +1,4 @@
-<title>Fox &amp; Cat Alphabet</title>
+<title>Animal Alphabet Fonts</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,6 +54,7 @@ header.top { padding-block: 32px 18px; }
 .hero { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin: 0; font-weight: 400; line-height: 1.1; }
 .hero .fx { font-family: "Fox Alphabet Color", var(--font-ui); font-size: clamp(44px, 9vw, 88px); }
 .hero .ct { font-family: "Cat Alphabet Color", var(--font-ui); font-size: clamp(44px, 9vw, 88px); }
+.hero .pp { font-family: "Puppy Alphabet Color", var(--font-ui); font-size: clamp(44px, 9vw, 88px); }
 .hero .amp { font-family: "Fox Alphabet Color", var(--font-ui); font-size: clamp(34px, 6vw, 60px); color: var(--muted); }
 .lede { max-width: 62ch; color: var(--muted); margin: 10px 0 0; }
 .lede b { color: var(--ink); font-weight: 600; }
@@ -160,8 +161,8 @@ code { font-family: var(--font-mono); font-size: .92em; }
 <style id="faces"></style>
 
 <header class="top wrap">
-  <h1 class="hero"><span class="fx">Fox</span><span class="amp">&amp;</span><span class="ct">Cat</span><span class="fx">Alphabet</span></h1>
-  <p class="lede">Every family in the set: <b>2 animals</b>, one-colour <b>Ink</b> and <b>Color</b> fonts, a display cut and a
+  <h1 class="hero"><span class="fx">Fox</span><span class="amp">,</span><span class="ct">Cat</span><span class="amp">&amp;</span><span class="pp">Puppy</span></h1>
+  <p class="lede">Every family in the set: <b>3 animals</b>, one-colour <b>Ink</b> and <b>Color</b> fonts, a display cut and a
     <b>Text</b> cut for small sizes, and every coat. Type below to try your own words.</p>
   <div class="downloads">
     <a class="dlbtn" id="dlAll" target="_blank" rel="noopener">Download all fonts (.zip)</a>
@@ -183,7 +184,7 @@ code { font-family: var(--font-mono); font-size: .92em; }
     </div>
     <div class="row">
       <span class="seg" role="group" aria-label="Animal" data-filter="animal">
-        <button type="button" data-v="all" aria-pressed="true">Both</button><button type="button" data-v="fox" aria-pressed="false">Fox</button><button type="button" data-v="cat" aria-pressed="false">Cat</button>
+        <button type="button" data-v="all" aria-pressed="true">All</button><button type="button" data-v="fox" aria-pressed="false">Fox</button><button type="button" data-v="cat" aria-pressed="false">Cat</button><button type="button" data-v="dog" aria-pressed="false">Puppy</button>
       </span>
       <span class="seg" role="group" aria-label="Kind" data-filter="kind">
         <button type="button" data-v="all" aria-pressed="true">All</button><button type="button" data-v="ink" aria-pressed="false">Ink</button><button type="button" data-v="color" aria-pressed="false">Color</button>
@@ -264,11 +265,14 @@ h1 { font-family: "Fox Alphabet Color";
     "Fox Alphabet Color": "FoxAlphabet-Color", "Fox Alphabet Color Text": "FoxAlphabet-ColorText",
     "Cat Alphabet Ink": "CatAlphabet-Ink", "Cat Alphabet Ink Text": "CatAlphabet-InkText",
     "Cat Alphabet Color": "CatAlphabet-Color", "Cat Alphabet Color Text": "CatAlphabet-ColorText",
+    "Puppy Alphabet Ink": "PuppyAlphabet-Ink", "Puppy Alphabet Ink Text": "PuppyAlphabet-InkText",
+    "Puppy Alphabet Color": "PuppyAlphabet-Color", "Puppy Alphabet Color Text": "PuppyAlphabet-ColorText",
   };
   // Palette index of each coat inside the Color fonts (1 = default coat on dark paper).
   const COATS = {
     fox: [["Red", 0], ["Arctic", 2], ["Silver", 3], ["Fennec", 4], ["Mixed", 5]],
     cat: [["Grey tabby", 0], ["Ginger", 2], ["Black", 3], ["Siamese", 4], ["Mixed", 5]],
+    dog: [["Golden", 0], ["Beagle", 2], ["Chocolate", 3], ["Black", 4], ["Mixed", 5]],
   };
   const DARK_INK = "#f3ede4";
   const CHARS = {
@@ -282,8 +286,9 @@ h1 { font-family: "Fox Alphabet Color";
 
   // ---- the family list (as installed: one entry per family name) ----
   const fams = [];
-  for (const animal of ["fox", "cat"]) {
-    const A = animal === "fox" ? "Fox" : "Cat";
+  const ANIMAL_NAME = { fox: "Fox", cat: "Cat", dog: "Puppy" };
+  for (const animal of ["fox", "cat", "dog"]) {
+    const A = ANIMAL_NAME[animal];
     for (const cut of ["display", "text"]) {
       const T = cut === "text" ? " Text" : "";
       fams.push({ animal, kind: "ink", cut, name: `${A} Alphabet Ink${T}`, base: `${A} Alphabet Ink${T}`, coat: null, pal: null });
@@ -354,7 +359,7 @@ h1 { font-family: "Fox Alphabet Color";
   const cards = fams.map(f => {
     const card = document.createElement("article");
     card.className = "card";
-    const tags = [f.animal === "fox" ? "Fox" : "Cat", f.kind === "ink" ? "Ink" : "Color", f.cut === "text" ? "Text cut" : "Display"];
+    const tags = [ANIMAL_NAME[f.animal], f.kind === "ink" ? "Ink" : "Color", f.cut === "text" ? "Text cut" : "Display"];
     card.innerHTML = `
       <div class="card-head"><span class="fam"></span>${tags.map(t => `<span class="tag">${t}</span>`).join("")}${f.coat ? `<span class="tag coat"></span>` : ""}</div>
       <div class="sheet"></div>

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Fox and Cat Alphabet Ink fonts from fox_alphabet.py.
+"""Build the Fox, Cat and Puppy Alphabet fonts from fox_alphabet.py.
 
 Two animals (fox, cat: same letter skeletons, different ears/heads/faces/tails),
 each in two optical sizes, each in Regular + Bold (see STYLES):
@@ -48,7 +48,7 @@ SCALE = 10                    # cell units -> font units (vertical)
 X_SCALE = 0.9                 # letters were ~40% wider than a normal sans
 BASELINE_Y = 105              # cell y of the baseline
 SPACE_ADVANCE = 340
-VERSION = "2.310"
+VERSION = "2.400"
 COPYRIGHT_YEAR, COPYRIGHT_HOLDER = 2026, "FreeER"   # fonts: SIL OFL 1.1 (OFL.txt); code: MIT (LICENSE)
 CELL_TO_FONT = Transform(SCALE * X_SCALE, 0, 0, -SCALE, 0, BASELINE_Y * SCALE)
 
@@ -395,7 +395,7 @@ def auto_kern(profiles, advances, names, w):
 
 # ------------------------------------------------------------------ build --
 
-ANIMALS = {"fox": "Fox", "cat": "Cat"}
+ANIMALS = {"fox": "Fox", "cat": "Cat", "dog": "Puppy"}
 
 # COLR palette entries. Coat roles exist once per coat slot (fa.SLOTS): every
 # glyph paints its fur/light/ear/detail from its own slot (fa.coat_slot), so a

@@ -54,7 +54,7 @@ def main():
     a = ap.parse_args()
     faces = list(fa.FACES)
     with tempfile.TemporaryDirectory() as td:
-        for animal in ("fox", "cat"):
+        for animal in ("fox", "cat", "dog"):
             fa.OPTS["animal"] = animal
             for mono in (False, True):
                 imgs = [raster(glyph_svg(ch, mono), a.px, td) for ch in faces]

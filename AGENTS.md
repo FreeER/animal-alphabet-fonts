@@ -1,4 +1,4 @@
-# Fox Alphabet (and Cat Alphabet)
+# Fox Alphabet (and Cat and Puppy Alphabets)
 
 Hand-drawn capitals where every letter is also a fox — or a cat (inspired by
 the "alphabet but with cats" meme, but original drawings, not copies of the
@@ -83,6 +83,15 @@ meme's letters) — plus installable fonts. The user wants both animals kept.
   from `fonts/` (published from the project root files via the Artifact
   `files` map) and shows every coat via `@font-palette-values`; republish it
   after a rebuild so it carries the new fonts.
+- `userscript/animal-alphabet-fonts.user.js` — Tampermonkey/Violentmonkey font
+  switcher (Alt+Shift+F panel; animal, ink/colour, coat, size cut, headings-only,
+  per-site settings). Downloads fonts from a pinned commit (`FONT_COMMIT`, jsDelivr
+  then raw GitHub) and registers them from bytes via FontFace, so page CSP font-src
+  does not block them; rules go in a constructable sheet (CSP-exempt), also into open
+  shadow roots. Coats = CPAL indices in `ANIMALS` (must match build_font.palettes).
+  After a font release: bump `FONT_COMMIT` + `@version` (add puppy to `ANIMALS` once
+  its fonts are pushed). Tested in headless Chrome with a GM shim and a strict CSP;
+  not yet tested in Firefox's Tampermonkey sandbox.
 - Installed copies (2026-12-21, user asked "add to my fonts"): all 48 files in
   `~/.local/share/fonts/fox-cat-alphabet/` (user-level, no root). After a
   rebuild re-copy them and run `fc-cache -f`; remove with
@@ -109,6 +118,17 @@ Sheets need `rsvg-convert` for PNGs. The sheets' hand-drawn wobble is an SVG
 filter that browsers render jaggedly; share the PNGs.
 
 ## Status (2026-12-21)
+
+v2.400 puppy (user: "add puppy versions!"). Third animal, `OPTS["animal"] = "dog"`,
+families "Puppy Alphabet …" (`PuppyAlphabet-*.ttf`, `--dog` for sheets). Shared
+skeletons as before; puppy specifics: `_dog_ear` (low dome on the head line + a
+floppy flap hanging outward in the `ear` colour; outer side = the anchor or the
+base nearer the apex), `fox_head_d` broad round jaw (`CHIN["dog"]`), `dog_face`
+(round eyes, big nose, smile), `DOG_TAIL` (short thick upswept tail), puppy
+straight quotes are floppy ears, dashes are bones (`bone_d`), `_rich_dog_head`,
+🐶 (`pant` mouth) and 🐕 new emoji (46 now), ⬛ = puppy in a kennel. Coats:
+Golden (default), Beagle (dark ears, white socks), Chocolate, Black (light
+details), Mixed; tones cream→black; iris brown. 72 fonts (24 main + 48 coats).
 
 v2.300 glyph-by-glyph review (user: "full build and individual review for minor
 details"). Four parallel read-only reviewers (letters, digits+punctuation, emoji

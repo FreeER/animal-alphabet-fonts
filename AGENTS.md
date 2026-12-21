@@ -88,9 +88,25 @@ meme's letters) — plus installable fonts. The user wants both animals kept.
   per-site settings). Downloads fonts from a pinned commit (`FONT_COMMIT`, jsDelivr
   then raw GitHub) and registers them from bytes via FontFace, so page CSP font-src
   does not block them; rules go in a constructable sheet (CSP-exempt), also into open
-  shadow roots. Coats = CPAL indices in `ANIMALS` (must match build_font.palettes).
-  After a font release: bump `FONT_COMMIT` + `@version` (add puppy to `ANIMALS` once
-  its fonts are pushed). Tested in headless Chrome with a GM shim and a strict CSP;
+  shadow roots. Colour fonts are patched on load (`inkFollowsText`: COLR layers on
+  palette entry 0 → 0xFFFF = currentColor, checksum fixed, passes OTS) so outlines
+  follow each element's text colour; v1.0 overrode entry 0 with the body's colour,
+  which was black on Facebook's dark mode (text colour set on inner elements) and
+  left only fur and faces visible. Size (v1.2, 50–200%, Alt+Shift++/−/0) is the
+  FontFace `sizeAdjust` descriptor: relative to each element's font size (em-like),
+  only our glyphs, so fallback fonts and page layout CSS are untouched; one family
+  per size (` S<pct>`), stale faces pruned (`pruneFaces`/`keepKeys`). Coats = CPAL indices in `ANIMALS` (must match build_font.palettes).
+  v1.3: coat baked in on load (`prepareColour` copies the coat's CPAL record index
+  into palette 0; family ` C<n>`), no `@font-palette-values` any more. Emoji pictures:
+  Facebook (and Twemoji sites) show emoji as `<img src=".../1f602.png">` or composer
+  spans with that background-image, so no font draws them; the script reads the font's
+  cmap (format 12), draws each emoji it has (plus tone and ZWJ forms) on a canvas in
+  the current face, and CSS (`emojiRule`: src/alt/style-URL selectors,
+  object-position hides the img, background shows ours) swaps them in. No DOM edits.
+  If the page CSP blocks data: images (`securitypolicyviolation`), the rules are dropped.
+  Ink in pictures: one colour from page background luminance (`pageInk`).
+  Puppy added (FONT_COMMIT b8f4802). After a font release: bump `FONT_COMMIT` + `@version`.
+  Not verified against real Facebook DOM (no login); tested on a mock with its URL shapes. Tested in headless Chrome with a GM shim and a strict CSP;
   not yet tested in Firefox's Tampermonkey sandbox.
 - Installed copies (2026-12-21, user asked "add to my fonts"): all 48 files in
   `~/.local/share/fonts/fox-cat-alphabet/` (user-level, no root). After a

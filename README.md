@@ -73,6 +73,15 @@ h1 { font-palette: --arctic; }
 }
 ```
 
+## Use them on any website
+
+[`userscript/animal-alphabet-fonts.user.js`](userscript/animal-alphabet-fonts.user.js) is a
+userscript for Tampermonkey or Violentmonkey. Install it from
+[this link](https://raw.githubusercontent.com/FreeER/animal-alphabet-fonts/main/userscript/animal-alphabet-fonts.user.js),
+then press **Alt+Shift+F** on any page to pick an animal, ink or colour, a coat and a size, for
+every site or just the one you're on. Code, editors and icon fonts are left alone. On sites that
+show emoji as images (Facebook, Twemoji sites) it swaps in the animal emoji too.
+
 ## Emoji
 
 The fonts draw these emoji themselves:

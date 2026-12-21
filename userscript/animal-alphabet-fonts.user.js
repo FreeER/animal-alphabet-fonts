@@ -40,7 +40,7 @@
 
   // ---------------------------------------------------------------- data --
   // Fonts come from this commit; bump it (and @version) after a font release.
-  const FONT_COMMIT = 'b8f48029cbbdbd6c429233bd6f5878142e761151';
+  const FONT_COMMIT = 'a8977dab81726b891c162524d8a71c6025c62cbb';
   const FONT_BASES = [
     `https://cdn.jsdelivr.net/gh/FreeER/animal-alphabet-fonts@${FONT_COMMIT}/`,
     `https://raw.githubusercontent.com/FreeER/animal-alphabet-fonts/${FONT_COMMIT}/`,

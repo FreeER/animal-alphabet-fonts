@@ -1,33 +1,42 @@
 # Animal Alphabet Fonts
 
-Hand-drawn capitals where every letter is also a **fox**, a **cat** or a **puppy**. It started
+Hand-drawn capitals where every letter is also a **fox**, a **cat**, a **puppy**, a little
+**devil** or a gothy **skeleton**. It started
 from the "it's the alphabet but with cats" meme; every drawing here is original.
 
 ![Fox Alphabet, colour](fox-alphabet-color.png)
 ![Cat Alphabet, colour](cat-alphabet-color.png)
 ![Puppy Alphabet, colour](dog-alphabet-color.png)
+![Devil Alphabet, colour](devil-alphabet-color.png)
+![Skeleton Alphabet, colour](skel-alphabet-color.png)
 
 Each font has A–Z (typing lowercase gives the same animals), animal-styled digits and
-punctuation (paw-print full stops, tail commas, ear quotes; the puppy's dashes are bones), and
-46 emoji drawn as foxes, cats or puppies, with skin tones and a few joined emoji.
+punctuation (paw-print full stops, tail commas, ear quotes; the puppy's dashes are bones, the
+devil's full stops are hoof prints and its commas horns, the skeleton's full stops are tiny
+skulls), and around 45 emoji per font, drawn in that font's creature, with skin tones and a few
+joined emoji.
 
 ![Fox emoji](fox-emoji-color.png)
 ![Cat emoji](cat-emoji-color.png)
 ![Puppy emoji](dog-emoji-color.png)
+![Devil emoji](devil-emoji-color.png)
+![Skeleton emoji](skel-emoji-color.png)
 
 ## The fonts
 
-There are 36 families, each in Regular and Bold:
+There are 60 families, each in Regular and Bold:
 
 | Family | Use it for |
 |---|---|
-| **Fox / Cat / Puppy Alphabet Ink** | Headlines (about 32px and up), one colour. Takes your text colour. |
-| **Fox / Cat / Puppy Alphabet Ink Text** | Small sizes (14–32px): heavier pen, simpler shapes, looser spacing. |
-| **Fox / Cat / Puppy Alphabet Color** | Full-colour headlines (COLR/CPAL colour font). |
-| **Fox / Cat / Puppy Alphabet Color Text** | Full colour at small sizes. |
+| **Fox / Cat / Puppy / Devil / Skeleton Alphabet Ink** | Headlines (about 32px and up), one colour. Takes your text colour. |
+| **Fox / Cat / Puppy / Devil / Skeleton Alphabet Ink Text** | Small sizes (14–32px): heavier pen, simpler shapes, looser spacing. |
+| **Fox / Cat / Puppy / Devil / Skeleton Alphabet Color** | Full-colour headlines (COLR/CPAL colour font). |
+| **Fox / Cat / Puppy / Devil / Skeleton Alphabet Color Text** | Full colour at small sizes. |
 | **… Color Arctic / Silver / Fennec / Mixed** (fox) | Other coats. *Mixed* gives each letter a different coat. |
 | **… Color Ginger / Black / Siamese / Mixed** (cat) | Other coats. |
 | **… Color Beagle / Chocolate / Black / Mixed** (puppy) | Other coats. |
+| **… Color Imp / Shadow / Frost / Mixed** (devil) | Other coats: purple, black with glowing eyes, icy blue. |
+| **… Color Glow / Midnight / Sugar / Mixed** (skeleton) | Other coats: glow-in-the-dark, dark bones, sugar skull. |
 
 The main fonts are in the repository root. The coat families are in [`variants/`](variants/).
 Apps without colour-font support show the ink drawing instead.
@@ -49,14 +58,14 @@ h1 { font-family: "Fox Alphabet Color"; }
 
 Every coat is a palette inside each Color font:
 
-| Palette | Fox | Cat | Puppy |
-|---|---|---|---|
-| 0 | Red (default) | Grey tabby (default) | Golden (default) |
-| 1 | Red, for dark pages | Grey tabby, for dark pages | Golden, for dark pages |
-| 2 | Arctic | Ginger | Beagle |
-| 3 | Silver | Black | Chocolate |
-| 4 | Fennec | Siamese | Black |
-| 5 | Mixed | Mixed | Mixed |
+| Palette | Fox | Cat | Puppy | Devil | Skeleton |
+|---|---|---|---|---|---|
+| 0 | Red (default) | Grey tabby (default) | Golden (default) | Red (default) | Bone (default) |
+| 1 | Red, dark pages | Grey tabby, dark pages | Golden, dark pages | Red, dark pages | Bone, dark pages |
+| 2 | Arctic | Ginger | Beagle | Imp | Glow |
+| 3 | Silver | Black | Chocolate | Shadow | Midnight |
+| 4 | Fennec | Siamese | Black | Frost | Sugar |
+| 5 | Mixed | Mixed | Mixed | Mixed | Mixed |
 
 ```css
 @font-palette-values --arctic { font-family: "Fox Alphabet Color"; base-palette: 2; }
@@ -78,7 +87,7 @@ h1 { font-palette: --arctic; }
 [`userscript/animal-alphabet-fonts.user.js`](userscript/animal-alphabet-fonts.user.js) is a
 userscript for Tampermonkey or Violentmonkey. Install it from
 [this link](https://raw.githubusercontent.com/FreeER/animal-alphabet-fonts/main/userscript/animal-alphabet-fonts.user.js),
-then press **Alt+Shift+F** on any page to pick an animal, ink or colour, a coat and a size, for
+then press **Alt+Shift+F** on any page to pick a creature (fox, cat, puppy, devil or skeleton), ink or colour, a coat and a size, for
 every site or just the one you're on. Code, editors and icon fonts are left alone. On sites that
 show emoji as images (Facebook, Twemoji sites) it swaps in the animal emoji too.
 
@@ -86,13 +95,17 @@ show emoji as images (Facebook, Twemoji sites) it swaps in the animal emoji too.
 
 The fonts draw these emoji themselves:
 
-😂 🤣 😭 😘 🥰 😍 😊 😁 🥺 😅 ☺ 🙄 😆 😉 🙂 😳 😎 😢 😡 😀 😴 😇 🤔 🦊 🐱 🐶 ❤ ♥ 💕 💔 ✨ ⭐ 🔥 💯 🎉 ✅ ✔ 👍 🙏 👏 👋 🐾 🐈 🐕 ⬛ 🩹
+😂 🤣 😭 😘 🥰 😍 😊 😁 🥺 😅 ☺ 🙄 😆 😉 🙂 😳 😎 😢 😡 😀 😴 😇 🤔 🦊 🐱 🐶 😈 👿 💀 ❤ ♥ 💕 💔 ✨ ⭐ 🔥 💯 🎉 ✅ ✔ 👍 🙏 👏 👋 🐾 🐈 🐕 ⬛ 🩹 ☠
+
+Emoji that name a creature are drawn only by that creature's fonts: 🦊 (fox); 🐱 🐈 🐈‍⬛ (cat);
+🐶 🐕 (puppy); 😈 👿 (devil); 💀 ☠ (skeleton). Elsewhere your system's emoji show instead.
 
 Joined emoji and variations:
 
 - ❤️‍🔥, ❤️‍🩹 and 🐈‍⬛ are drawn as single glyphs.
-- In the Color fonts, skin tones on 👍 🙏 👏 👋 recolour the whole animal.
-- On its own, ⬛ is a cat in a cardboard box, a fox den, or a puppy's kennel.
+- In the Color fonts, skin tones on 👍 🙏 👏 👋 recolour the whole animal (the skeleton's bony
+  hands take bone tones).
+- On its own, ⬛ is a cat in a cardboard box, a fox den, a puppy's kennel, or a devil in a fiery pit, or a skeleton in its coffin.
 
 Where they show up:
 
@@ -108,8 +121,8 @@ turns them into the fonts with fontTools and skia-pathops.
 
 ```sh
 uv venv .venv && uv pip install --python .venv/bin/python -r requirements.txt
-.venv/bin/python build_font.py                      # all 24 main fonts + variants/
-python3 fox_alphabet.py > sheet.svg                 # a specimen sheet (--cat, --dog, --mono, --extras, --emoji, --coat NAME)
+.venv/bin/python build_font.py                      # all 40 main fonts + variants/
+python3 fox_alphabet.py > sheet.svg                 # a specimen sheet (--cat, --dog, --devil, --skel, --mono, --extras, --emoji, --coat NAME)
 ```
 
 Tests (in `tests/`):

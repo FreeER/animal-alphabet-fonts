@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Fox, Cat and Puppy Alphabet fonts from fox_alphabet.py.
+"""Build the Fox, Cat, Puppy, Devil and Skeleton Alphabet fonts from fox_alphabet.py.
 
 Two animals (fox, cat: same letter skeletons, different ears/heads/faces/tails),
 each in two optical sizes, each in Regular + Bold (see STYLES):
@@ -48,7 +48,7 @@ SCALE = 10                    # cell units -> font units (vertical)
 X_SCALE = 0.9                 # letters were ~40% wider than a normal sans
 BASELINE_Y = 105              # cell y of the baseline
 SPACE_ADVANCE = 340
-VERSION = "2.400"
+VERSION = "2.600"
 COPYRIGHT_YEAR, COPYRIGHT_HOLDER = 2026, "FreeER"   # fonts: SIL OFL 1.1 (OFL.txt); code: MIT (LICENSE)
 CELL_TO_FONT = Transform(SCALE * X_SCALE, 0, 0, -SCALE, 0, BASELINE_Y * SCALE)
 
@@ -128,6 +128,10 @@ def element_outline(layer, d, tf, w):
     if layer in ("ink", "thin", "dot", "dstroke", "redpen"):
         width = {"dstroke": w["ink"] * fa.DSTROKE_WIDTH / fa.INK_WIDTH, "redpen": w["ink"]}.get(layer) or w[layer]
         p.stroke(width * SCALE, pathops.LineCap.ROUND_CAP, pathops.LineJoin.ROUND_JOIN, 4)
+        # A raw stroke can overlap itself (round joins at sharp corners, e.g. the devil's
+        # horns); unsimplified, the union below then filled the devil 5's bowl.
+        p.convertConicsToQuads()
+        p.simplify(fix_winding=True)
     else:
         p.simplify(fix_winding=True)
         grow = (w["ink"] - fa.INK_WIDTH) * SCALE * INKFILL_GROW
@@ -395,7 +399,7 @@ def auto_kern(profiles, advances, names, w):
 
 # ------------------------------------------------------------------ build --
 
-ANIMALS = {"fox": "Fox", "cat": "Cat", "dog": "Puppy"}
+ANIMALS = {"fox": "Fox", "cat": "Cat", "dog": "Puppy", "devil": "Devil", "skel": "Skeleton"}
 
 # COLR palette entries. Coat roles exist once per coat slot (fa.SLOTS): every
 # glyph paints its fur/light/ear/detail from its own slot (fa.coat_slot), so a
@@ -419,7 +423,7 @@ def tone_colours(animal):
     """Per skin tone: (fur, shade, sock). Fox socks are dark legs; a cat's 'sock' is its fur."""
     out = []
     for fur in fa.TONES[animal]:
-        sock = _mix(fur, 0.6) if animal == "fox" else fur
+        sock = _mix(fur, 0.6) if animal in ("fox", "devil") else fur   # dark legs / hooves
         out.append((fur, _mix(fur, 0.18), sock))
     return out
 LAYER_ORDER = ("fur", "sock", "shade", "ear", "iris", "light", "pink", *fa.EMOJI_COLORS, "bean", "ink", "redpen",
@@ -477,7 +481,7 @@ def build(style, animal="fox", wobble=True, kern=True, color=False):
     out_path = w["file"]
     fa.OPTS.clear()
     fa.OPTS.update(fa.DEFAULT_OPTS, **w["opts"], animal=animal)
-    chars = list(fa.ALL_CHARS) + list(fa.SEQUENCES)
+    chars = list(fa.chars(animal)) + list(fa.sequences(animal))
     names = [gname(c) for c in chars]
     zw = [zw_name(cp) for cp in ZERO_WIDTH]
     glyph_order = [".notdef", "space"] + zw + names
@@ -528,7 +532,7 @@ def build(style, animal="fox", wobble=True, kern=True, color=False):
         cmap[cp] = g
     for cp in ZERO_WIDTH:
         cmap[cp] = zw_name(cp)
-    uvs = [(ord(ch), vs, None) for ch in fa.EMOJI for vs in (0xFE0E, 0xFE0F)]
+    uvs = [(ord(ch), vs, None) for ch in fa.emoji_set(animal) for vs in (0xFE0E, 0xFE0F)]
 
     fb = FontBuilder(UPM, isTTF=True)
     fb.setupGlyphOrder(glyph_order)
@@ -552,7 +556,7 @@ def build(style, animal="fox", wobble=True, kern=True, color=False):
                                "This license is available with a FAQ at: https://openfontlicense.org"),
         "licenseInfoURL": "https://openfontlicense.org",
         "vendorURL": "https://github.com/FreeER/animal-alphabet-fonts",
-        "description": f"Hand-drawn capitals where every letter is also a {animal}."
+        "description": f"Hand-drawn capitals where every letter is also a {ANIMALS[animal].lower()}."
                        + (" Colour font (COLR/CPAL) with the ink drawing as fallback." if color else ""),
     })
     bold = w["bold"]
@@ -579,7 +583,7 @@ def build(style, animal="fox", wobble=True, kern=True, color=False):
     fea = "languagesystem DFLT dflt;\nlanguagesystem latn dflt;\n"
     # Combined emoji: one ligature per listed sequence (and, in colour fonts, per paw + tone).
     liga = []
-    for name, seqs in fa.SEQUENCES.items():
+    for name, seqs in fa.sequences().items():
         for seq in seqs:
             liga.append(f"  sub {' '.join(cmap[cp] for cp in seq)} by {name};")
     if color:
@@ -589,7 +593,7 @@ def build(style, animal="fox", wobble=True, kern=True, color=False):
     fea += "feature ccmp {\n" + "\n".join(liga) + "\n} ccmp;\n"
     n_kerns = 0
     if kern:
-        emoji_names = {gname(c) for c in fa.EMOJI} | set(fa.SEQUENCES)
+        emoji_names = {gname(c) for c in fa.emoji_set()} | set(fa.sequences())
         pairs = auto_kern(profiles, widths, [g for g in names if g not in emoji_names], w)
         n_kerns = len(pairs)
         fea += "feature kern {\n"
@@ -652,6 +656,6 @@ if __name__ == "__main__":
         for animal in a.animals.split(","):
             for style in a.styles.split(","):
                 path, n = build(style, animal, wobble=not a.no_wobble, kern=not a.no_kern, color=kind == "color")
-                print(f"{path}: {len(fa.ALL_CHARS)} characters, {n} kerning pairs")
+                print(f"{path}: {len(fa.chars())} characters, {n} kerning pairs")
                 if kind == "color":
                     print(f"  + {len(export_variants(path, animal))} coat variants in {VARIANT_DIR}/")

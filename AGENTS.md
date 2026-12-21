@@ -1,4 +1,4 @@
-# Fox Alphabet (and Cat and Puppy Alphabets)
+# Fox Alphabet (and Cat, Puppy, Devil and Skeleton Alphabets)
 
 Hand-drawn capitals where every letter is also a fox — or a cat (inspired by
 the "alphabet but with cats" meme, but original drawings, not copies of the
@@ -134,6 +134,47 @@ Sheets need `rsvg-convert` for PNGs. The sheets' hand-drawn wobble is an SVG
 filter that browsers render jaggedly; share the PNGs.
 
 ## Status (2026-12-21)
+
+v2.600 skeleton + per-creature emoji (user: "a skeleton one after :D", then "not a
+skeleton cat, human-ish skeleton ... spooky gothy themed ... not animal"). Fifth
+creature `OPTS["animal"] = "skel"`, families "Skeleton Alphabet …"
+(`SkeletonAlphabet-*.ttf`, `--skel`). No ears: `ear()` returns a flat edge (so
+ear-built tops like A/M/V are plain; the planned body-shape redesign revisits
+them); `fox_head_d` draws a human skull (dome, cheekbones, jaw); `skull_face`
+(sockets, nose hole, teeth; inside a letter it brings its own little skull
+outline); tails are spines (`SKEL_TAIL` tapering with joints, `SKEL_GAPS` cut
+gaps on solid marks via `skel_mark`); full stops = tiny skulls (`paw`), straight
+quotes = little bones (`_bone_quote`), dashes = spine segments. Emoji: skull faces
+with shaded sockets, 💀 (`socket` eyes, `skull` teeth) and ☠ new, 👍 🙏 👏 👋 are
+bony hands (`_bone_hand`, `_skel_hands`; tones = bone tones), ⬛ = coffin.
+Coats Bone, Glow, Midnight, Sugar, Mixed. A first take was a skeleton cat
+(ears with dark hollows); the user wanted human-ish, not an animal.
+Per-creature emoji (user: "make sure the new fonts aren't mixing in the other
+animals"): `fa.OWN_EMOJI` lists emoji that name a creature (🦊 / 🐱 🐈 🐈‍⬛ / 🐶 🐕
+/ 😈 👿 / 💀 ☠); a font gets only its own (`fa.chars(animal)`, `emoji_set`,
+`sequences`); others fall back to the system emoji font. tests/content.py
+fails if a font maps another creature's emoji. Devil v2.500 was built but not
+released; it ships with this. 120 fonts (40 main + 80 coats).
+
+v2.500 devil (user: "can we add a devil/demon one as well ;)"). Fourth animal,
+`OPTS["animal"] = "devil"`, families "Devil Alphabet …" (`DevilAlphabet-*.ttf`,
+`--devil`). Ears become horns (`_devil_horn`: curved crescent on 60% of the ear's
+base at the anchor/lean side, `HORN` 0.8 of the ear height, "ear" role = horn
+colour); fox head outline; `devil_face` (half-closed eyes sloping to the middle,
+brows, crescent grin, one fang; dots + thicker grin at text size); tail = thin S
+line + ♠ tip (`DEVIL_TAIL`, `SPADE`, `_spade_tf`). Punctuation: hoof prints for
+dots (`paw`), solid horns (`horn_mark`) for commas, curly quotes, ! and the
+hyphen/en dash; straight quotes are horns via `ear()`. Rejected: spade-tipped
+tails for standalone marks (comma read as ↑, hyphen as →). Emoji: 😈 (`sly` eyes,
+`evil` mouth) and 👿 (`snarl`) new (48 now), `_rich_devil_head` (horns, yellow
+slit eyes, goatee, fangs), ⬛ = devil in a fiery pit (`_flame_d`). Coats: Red
+(default), Imp (purple), Shadow (black, glowing orange details), Frost (blue),
+Mixed. 96 fonts (32 main + 64 coats). Builder fix found on the devil Text 5:
+raw strokes can overlap themselves (round joins at sharp corners) and
+`pathops.op` then filled enclosed areas, so `element_outline` now simplifies
+each stroke first; this also restored the cat Text Bold S's tail curl, and the
+fox/cat/puppy glyphs are otherwise unchanged (checked by area, fox F differs by
+9 units). Userscript 1.4.0 lists the devil.
 
 v2.400 puppy (user: "add puppy versions!"). Third animal, `OPTS["animal"] = "dog"`,
 families "Puppy Alphabet …" (`PuppyAlphabet-*.ttf`, `--dog` for sheets). Shared

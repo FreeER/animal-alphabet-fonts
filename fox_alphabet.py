@@ -73,10 +73,31 @@ COATS["dog"] = {   # puppies: ears are the floppy flaps (own role), sock = legs 
     "Black": dict(fur="#2f2b2b", light="#5a5452", ear="#242020", detail="#e8d9b0", pink=_PINK, bean=INK,
                   shade="#221f1f", sock="#2f2b2b"),
 }
-DEFAULT_COAT = {"fox": "Red", "cat": "Grey tabby", "dog": "Golden"}
+COATS["devil"] = {   # little devils: ear = horns, sock = hooves/lower legs, light = fangs, belly, cheeks
+    "Red": dict(fur="#d6402f", light="#ffe1d6", ear="#3b2626", detail=INK, pink=_PINK, bean=INK,
+                shade="#b02f22", sock="#3b2626"),
+    "Imp": dict(fur="#8a55c9", light="#efe4fa", ear="#2f2440", detail=INK, pink=_PINK, bean=INK,
+                shade="#6f3fae", sock="#2f2440"),
+    "Shadow": dict(fur="#2e2a33", light="#d9d2de", ear="#8e2323", detail="#ff6a3d", pink=_PINK, bean=INK,
+                   shade="#201d24", sock="#8e2323"),
+    "Frost": dict(fur="#5b8fd6", light="#eef5ff", ear="#1f2f4a", detail=INK, pink=_PINK, bean=INK,
+                  shade="#4475bd", sock="#1f2f4a"),
+}
+COATS["skel"] = {   # skeletons: fur = bone, detail = eye sockets / nose / teeth, ear = bone, sock = paws
+    "Bone": dict(fur="#f2ead8", light="#ffffff", ear="#f2ead8", detail=INK, pink=_PINK, bean=INK,
+                 shade="#d8ccb2", sock="#e6dcc5"),
+    "Glow": dict(fur="#d4f5a6", light="#f4ffe6", ear="#d4f5a6", detail="#1d2a19", pink=_PINK, bean=INK,
+                 shade="#a9dc78", sock="#c3ee8c"),
+    "Midnight": dict(fur="#3d3c45", light="#5f5e68", ear="#3d3c45", detail="#8fe3ff", pink=_PINK, bean=INK,
+                     shade="#2c2b33", sock="#34333b"),
+    "Sugar": dict(fur="#ffe1ee", light="#fff7fb", ear="#ffc2dc", detail="#5b2a86", pink=_PINK, bean=INK,
+                  shade="#f7bfd7", sock="#ffd3e6"),
+}
+DEFAULT_COAT = {"fox": "Red", "cat": "Grey tabby", "dog": "Golden", "devil": "Red", "skel": "Bone"}
 # "Mixed": every letter gets one of these coats by its slot (a mixed litter).
 MIXED = {"fox": ["Red", "Arctic", "Silver", "Fennec"], "cat": ["Ginger", "Grey tabby", "Black", "Siamese"],
-         "dog": ["Golden", "Beagle", "Chocolate", "Black"]}
+         "dog": ["Golden", "Beagle", "Chocolate", "Black"], "devil": ["Red", "Imp", "Shadow", "Frost"],
+         "skel": ["Bone", "Glow", "Midnight", "Sugar"]}
 SLOTS = 4
 PALETTES = {a: COATS[a][DEFAULT_COAT[a]] for a in COATS}
 
@@ -115,7 +136,7 @@ def rotate_about(deg, x, y):
 
 
 CAT_EAR = 0.68   # cat ears: apex pulled toward the base midpoint (shorter, wider-looking ears)
-CHIN = {"fox": 0.72, "cat": 0.62, "dog": 0.66}   # head outline: chin depth below the ear line, × head width
+CHIN = {"fox": 0.72, "cat": 0.62, "dog": 0.66, "devil": 0.72, "skel": 0.62}   # head outline: chin depth below the ear line, × head width
 
 
 def _dog_ear(o, apex, i, anchor):
@@ -142,6 +163,30 @@ def _dog_ear(o, apex, i, anchor):
     return f" C{f(a[0])},{f(a[1] - 1.3 * hd)} {f(b[0])},{f(b[1] - 1.3 * hd)} {f(b[0])},{f(b[1])}"
 
 
+HORN = 0.8   # devil horns: height vs the ear they replace
+
+
+def _devil_horn(o, apex, i, anchor):
+    """Devil horn on the head line: a curved crescent standing on part of the ear's base,
+    at the stem side (anchor) or the side the ear leans to, bowing outward with the tip
+    curling back in. Horn colour = the "ear" role. Returns the outline segment."""
+    (ox, oy), (ax, ay), (ix, iy) = o, apex, i
+    near_o = anchor == "o" or (anchor == "mid" and abs(ox - ax) <= abs(ix - ax))
+    (nx, ny), (fx, fy) = ((ox, oy), (ix, iy)) if near_o else ((ix, iy), (ox, oy))
+    span = math.hypot(fx - nx, fy - ny)
+    out = 1 if nx > fx else -1
+    h = HORN * abs(ay - (oy + iy) / 2)
+    bx, by = nx + (fx - nx) * 0.6, ny + (fy - ny) * 0.6
+    tx, ty = nx + out * 0.1 * span, min(ny, by) - h
+    c1, c2 = (nx + out * 0.26 * span, ny - 0.45 * h), (tx + out * 0.14 * span, ty + 0.3 * h)
+    c3, c4 = (tx - out * 0.02 * span, ty + 0.38 * h), (bx + out * 0.14 * span, by - 0.4 * h)
+    P = lambda q: f"{f(q[0])},{f(q[1])}"
+    add("ear", f"M{P((nx, ny))} C{P(c1)} {P(c2)} {P((tx, ty))} C{P(c3)} {P(c4)} {P((bx, by))} Z")
+    if near_o:
+        return f" C{P(c1)} {P(c2)} {P((tx, ty))} C{P(c3)} {P(c4)} {P((bx, by))} L{P((ix, iy))}"
+    return f" L{P((bx, by))} C{P(c4)} {P(c3)} {P((tx, ty))} C{P(c2)} {P(c1)} {P((nx, ny))}"
+
+
 def ear(o, apex, i, anchor="mid"):
     """Ear (first base point, apex, second base point, in path order); returns the path segment.
 
@@ -153,6 +198,10 @@ def ear(o, apex, i, anchor="mid"):
     EAR_BASE.append(min(oy, iy))   # the higher base: face colour reaches up to it, no page gap
     if OPTS["animal"] == "dog":
         return _dog_ear(o, apex, i, anchor)
+    if OPTS["animal"] == "devil":
+        return _devil_horn(o, apex, i, anchor)
+    if OPTS["animal"] == "skel":   # a human skull has no ears: the edge stays flat
+        return f" L{f(ix)},{f(iy)}"
     if OPTS["animal"] == "cat":
         mx, my = {"o": (ox, oy), "i": (ix, iy)}.get(anchor, ((ox + ix) / 2, (oy + iy) / 2))
         ax, ay = mx + (ax - mx) * CAT_EAR, my + (ay - my) * CAT_EAR
@@ -190,7 +239,7 @@ def ears(xa, xb, y, h=20):
 #   alternates: "text" swaps in TEXT_GLYPHS, simpler letters that small sizes need
 #   detail:     detailed gesture animals (display cuts); simple ones at text sizes
 #   punct_scale: paws and solid punctuation tails grow at text sizes (specks at 16 px otherwise)
-#   animal:     "fox", "cat" or "dog" (the puppy): ears, head shape, face, tails; letter skeletons are shared
+#   animal:     "fox", "cat", "dog" (the puppy), "devil" or "skel" (a human-ish skeleton: no ears): ears, head shape, face, tails; letter skeletons are shared
 DEFAULT_OPTS = {"eyes": "almond", "snout": True, "face_scale": 1.0, "tail_scale": 1.0, "alternates": None, "detail": True, "punct_scale": 1.0,
                 "animal": "fox"}
 OPTS = dict(DEFAULT_OPTS)
@@ -203,6 +252,10 @@ def face(cx, cy, s=12, whisk=1.05):
         return cat_face(cx, cy, s, whisk)
     if OPTS["animal"] == "dog":
         return dog_face(cx, cy, s)
+    if OPTS["animal"] == "devil":
+        return devil_face(cx, cy, s)
+    if OPTS["animal"] == "skel":
+        return skull_face(cx, cy, s)
     ex, ey = 0.42 * s, -0.08 * s
     ny = cy + 0.62 * s
     # Colour only: orange face reaching up to the ears and narrowing to the snout,
@@ -233,6 +286,54 @@ def fur_top(cy, s):
     to belong to this face, else a little above the eyes."""
     near = [y for y in EAR_BASE if cy - 2.2 * s <= y <= cy - 0.5 * s]
     return max(near) if near else cy - 0.75 * s
+
+
+def skull_face(cx, cy, s, outline=True):
+    """Skull face: big dark eye sockets, an upside-down heart nose hole, a row of teeth.
+    Inside a letter it brings its own little skull outline (a head draws its own)."""
+    if outline:
+        d, _ = fox_head_d(cx, cy - 0.12 * s, 1.6 * s)
+        add("fur", d)
+        add("thin", d)
+    big = OPTS["eyes"] != "dots"
+    for sign in (-1, 1):
+        rx, ry = (0.25 * s, 0.29 * s) if big else (0.23 * s, 0.23 * s)
+        add("inkfill", ellipse_d(cx + sign * 0.38 * s, cy - 0.02 * s, rx, ry), rotate_about(sign * 12, cx + sign * 0.38 * s, cy))
+    ny = cy + 0.3 * s
+    add("inkfill", f"M{f(cx)},{f(ny + 0.1 * s)} L{f(cx - 0.11 * s)},{f(ny - 0.04 * s)} Q{f(cx - 0.1 * s)},{f(ny - 0.11 * s)} {f(cx)},{f(ny - 0.06 * s)} "
+                   f"Q{f(cx + 0.1 * s)},{f(ny - 0.11 * s)} {f(cx + 0.11 * s)},{f(ny - 0.04 * s)} Z")
+    if OPTS["snout"]:
+        ty = cy + 0.55 * s
+        add("thin", f"M{f(cx - 0.3 * s)},{f(ty)} L{f(cx + 0.3 * s)},{f(ty)} " +
+            " ".join(f"M{f(cx + k * 0.15 * s)},{f(ty - 0.09 * s)} L{f(cx + k * 0.15 * s)},{f(ty + 0.09 * s)}" for k in (-1, 0, 1)))
+
+
+def devil_face(cx, cy, s):
+    """Devil face: narrowed eyes slanting down to the middle, sly brows, a wide grin with a fang."""
+    top, w = fur_top(cy, s), 0.9 * s
+    add("fur", f"M{f(cx - w)},{f(top)} L{f(cx + w)},{f(top)} C{f(cx + w)},{f(cy + 0.2 * s)} {f(cx + 0.35 * s)},{f(cy + 0.7 * s)} "
+               f"{f(cx)},{f(cy + 0.95 * s)} C{f(cx - 0.35 * s)},{f(cy + 0.7 * s)} {f(cx - w)},{f(cy + 0.2 * s)} {f(cx - w)},{f(top)} Z")
+    ex, ey = 0.4 * s, -0.06 * s
+    for sign in (-1, 1):
+        x, y = cx + sign * ex, cy + ey
+        if OPTS["eyes"] == "dots":
+            add("inkfill", ellipse_d(x, y, 0.16 * s, 0.14 * s))
+        else:   # half-closed: flat lid on top, round below, lid sloping down to the middle
+            add("inkfill", f"M{f(x - 0.24 * s)},{f(y - 0.05 * s)} L{f(x + 0.24 * s)},{f(y - 0.05 * s)} "
+                           f"Q{f(x + 0.22 * s)},{f(y + 0.17 * s)} {f(x)},{f(y + 0.17 * s)} "
+                           f"Q{f(x - 0.22 * s)},{f(y + 0.17 * s)} {f(x - 0.24 * s)},{f(y - 0.05 * s)} Z",
+                rotate_about(-sign * 20, x, y))
+    gy, gw = cy + 0.4 * s, 0.46 * s                       # grin: a crescent, corners up
+    t = 0.2 if OPTS["eyes"] == "dots" else 0.13
+    add("inkfill", f"M{f(cx - gw)},{f(gy)} Q{f(cx)},{f(gy + 0.42 * s)} {f(cx + gw)},{f(gy)} "
+                   f"Q{f(cx)},{f(gy + (0.42 + 2 * t) * s)} {f(cx - gw)},{f(gy)} Z")
+    if OPTS["snout"]:
+        for sign in (-1, 1):                              # brows, low at the middle
+            add("thin", f"M{f(cx + sign * 0.14 * s)},{f(cy - 0.2 * s)} L{f(cx + sign * 0.66 * s)},{f(cy - 0.36 * s)}")
+        fx, fy = cx + 0.2 * s, gy + 0.19 * s              # one fang
+        fang = f"M{f(fx - 0.08 * s)},{f(fy - 0.01 * s)} L{f(fx + 0.09 * s)},{f(fy - 0.03 * s)} L{f(fx + 0.02 * s)},{f(fy + 0.17 * s)} Z"
+        add("light", fang)
+        add("thin", fang)
 
 
 def dog_face(cx, cy, s):
@@ -289,6 +390,8 @@ def head(cx, cy, w):
     add("fur", d)
     if OPTS["animal"] == "cat":   # smaller, higher face; whiskers reach past the head outline
         face(cx, cy + 0.2 * w, 0.32 * w, whisk=0.74 / 0.32)
+    elif OPTS["animal"] == "skel":
+        skull_face(cx, cy + 0.12 * w, 0.42 * w * OPTS["face_scale"], outline=False)
     elif OPTS["animal"] == "dog":
         face(cx, cy + 0.2 * w, 0.36 * w)
     else:
@@ -304,6 +407,66 @@ CAT_TAIL_END = (57, -14)   # where a solid (punctuation) cat tail gets its round
 # Puppy tail: short, thick, swept up in a curve with a rounded tip (a wagging tail).
 DOG_TAIL = "M0,-3 C14,-6 25,-15 29,-29 C30,-35 37,-35 37,-29 C35,-11 21,4 0,4 Z"
 DOG_TAIL_END = (33.5, -31)
+# Devil tail: a thin pen line rising in an S to a spade tip (SPADE points along +x).
+DEVIL_TAIL = "M0,0 C14,0 26,-6 34,-14 C38,-18 41,-22 44,-26"
+DEVIL_TAIL_END, DEVIL_TAIL_ANGLE = (44, -26), math.degrees(math.atan2(-4, 3))
+SPADE = "M12,0 C10,-4 5,-8 1,-7.2 C-2.5,-6.5 -2.5,-2 1,0 C-2.5,2 -2.5,6.5 1,7.2 C5,8 10,4 12,0 Z"   # ♠, rounded lobes
+# Devil punctuation horn (comma, curly quotes, !, dashes): thick round base at the origin,
+# tapering along +x to a point at x=1 that curls a little toward +y; girth 2 (y -1..1).
+HORN_MARK = "M0,-1 C0.4,-1.05 0.78,-0.7 1,0.3 C0.72,-0.05 0.4,0.55 0,1 C-0.28,0.85 -0.28,-0.85 0,-1 Z"
+
+
+def horn_mark(x, y, angle, length, girth, flip=False):
+    """Solid devil horn: thick end at (x, y), pointing along angle (degrees)."""
+    k = OPTS["punct_scale"]
+    add("mark", HORN_MARK, Transform().translate(x, y).rotate(math.radians(angle))
+        .scale(length * k, (-girth if flip else girth) * k / 2))
+
+
+def _skel_tail():
+    """Skeleton tail: a tapering bony tail along a gentle curve, with joint lines across
+    (vertebrae). Returns (outline d, joint lines d, joint gap polygons d) in tail space."""
+    segs = [((0, 0), (16, -1), (30, -6), (40, -12)), ((40, -12), (48, -16), (54, -17), (58, -16))]
+    pts = []
+    for p0, p1, p2, p3 in segs:
+        for k in range(16):
+            t = k / 16
+            mt = 1 - t
+            x = mt**3 * p0[0] + 3 * mt * mt * t * p1[0] + 3 * mt * t * t * p2[0] + t**3 * p3[0]
+            y = mt**3 * p0[1] + 3 * mt * mt * t * p1[1] + 3 * mt * t * t * p2[1] + t**3 * p3[1]
+            dx = 3 * mt * mt * (p1[0] - p0[0]) + 6 * mt * t * (p2[0] - p1[0]) + 3 * t * t * (p3[0] - p2[0])
+            dy = 3 * mt * mt * (p1[1] - p0[1]) + 6 * mt * t * (p2[1] - p1[1]) + 3 * t * t * (p3[1] - p2[1])
+            pts.append((x, y, dx, dy))
+    pts.append((58, -16, 4, 1))
+    n = len(pts) - 1
+    left, right, half = [], [], []
+    for k, (x, y, dx, dy) in enumerate(pts):
+        r = 6.0 - 4.4 * k / n
+        ln = math.hypot(dx, dy) or 1
+        nx, ny = -dy / ln, dx / ln
+        left.append((x + nx * r, y + ny * r))
+        right.append((x - nx * r, y - ny * r))
+        half.append((x, y, nx, ny, r))
+    tip = (62, -15.5)
+    d = "M" + " L".join(f"{f(a)},{f(b)}" for a, b in left + [tip] + right[::-1]) + " Z"
+    joints, gaps = [], []
+    for k in range(5, n - 2, 5):
+        x, y, nx, ny, r = half[k]
+        r *= 0.92
+        joints.append(f"M{f(x + nx * r)},{f(y + ny * r)} L{f(x - nx * r)},{f(y - ny * r)}")
+        tx, ty = -ny * 0.7, nx * 0.7
+        gaps.append(f"M{f(x + nx * r * 1.2 + tx)},{f(y + ny * r * 1.2 + ty)} L{f(x - nx * r * 1.2 + tx)},{f(y - ny * r * 1.2 + ty)} "
+                    f"L{f(x - nx * r * 1.2 - tx)},{f(y - ny * r * 1.2 - ty)} L{f(x + nx * r * 1.2 - tx)},{f(y + ny * r * 1.2 - ty)} Z")
+    return d, " ".join(joints), " ".join(gaps)
+
+
+SKEL_TAIL, SKEL_JOINTS, SKEL_GAPS = _skel_tail()
+
+
+def _spade_tf(tf, k):
+    return tf.translate(*DEVIL_TAIL_END).rotate(math.radians(DEVIL_TAIL_ANGLE)).scale(k)
+
+
 TIP = "M48.5,-21 C55,-20.6 60.5,-18.8 66,-16 C61,-10 56,-5 50,-2 C55,-8 54.5,-15 48.5,-21 Z"
 
 
@@ -318,6 +481,19 @@ def tail(x, y, angle, s=1.0, flip=False):
         tf = Transform().translate(x, y).rotate(math.radians(angle)).scale(s * 1.15, (-s if flip else s) * 1.15)
         add("fur", DOG_TAIL, tf)
         add("ink", DOG_TAIL, tf)
+        return
+    if OPTS["animal"] == "skel":
+        tf = Transform().translate(x, y).rotate(math.radians(angle)).scale(s * 1.05, (-s if flip else s) * 1.1)
+        add("fur", SKEL_TAIL, tf)
+        add("ink", SKEL_TAIL, tf)
+        add("thin", SKEL_JOINTS, tf)
+        return
+    if OPTS["animal"] == "devil":
+        tf = Transform().translate(x, y).rotate(math.radians(angle)).scale(s * 1.05, -s if flip else s)
+        add("ink", DEVIL_TAIL, tf)
+        sp = _spade_tf(tf, max(1.0, 0.95 / s))
+        add("fur", SPADE, sp)
+        add("ink", SPADE, sp)
         return
     sy = (-s if flip else s) * 1.3
     tf = Transform().translate(x, y).rotate(math.radians(angle)).scale(s, sy)
@@ -637,6 +813,21 @@ def paw(cx, base, s=8.0):
     """Paw print standing on y=base: a pad and four toes (the middle two higher).
     Layer "bean": ink, except pink toe beans in the cat's colour version."""
     s *= OPTS["punct_scale"]
+    if OPTS["animal"] == "skel":    # a tiny skull
+        w = 0.78 * s
+        d, chin = fox_head_d(cx, base - 0.62 * w, w)
+        add("bean", d)
+        for sign in (-1, 1):
+            add("cut", ellipse_d(cx + sign * 0.2 * w, base - 0.58 * w, 0.13 * w, 0.15 * w))
+        return
+    if OPTS["animal"] == "devil":   # cloven hoof print: two halves, a little apart at the top
+        for sign in (-1, 1):
+            x, y = cx + sign * 0.2 * s, base - 0.44 * s
+            add("bean", f"M{f(x - sign * 0.07 * s)},{f(y + 0.44 * s)} C{f(x + sign * 0.3 * s)},{f(y + 0.44 * s)} "
+                        f"{f(x + sign * 0.24 * s)},{f(y - 0.44 * s)} {f(x - sign * 0.04 * s)},{f(y - 0.44 * s)} "
+                        f"C{f(x - sign * 0.14 * s)},{f(y - 0.44 * s)} {f(x - sign * 0.12 * s)},{f(y + 0.44 * s)} {f(x - sign * 0.07 * s)},{f(y + 0.44 * s)} Z",
+                rotate_about(sign * 8, x, y))
+        return
     add("bean", ellipse_d(cx, base - 0.27 * s, 0.34 * s, 0.27 * s))
     for dx, dy, rot in ((-0.44, -0.66, -25), (-0.15, -0.92, -8), (0.15, -0.92, 8), (0.44, -0.66, 25)):
         x, y = cx + dx * s, base + dy * s
@@ -668,6 +859,26 @@ def minitail(x, y, angle, sx, sy=None, flip=False, solid=False, head=False):
         else:
             add("fur", DOG_TAIL, tf)
             add("ink", DOG_TAIL, tf)
+        return
+    if OPTS["animal"] == "skel":
+        tf = Transform().translate(x, y).rotate(math.radians(angle)).scale(sx * 1.1, (-sy if flip else sy) * 1.1)
+        if solid:
+            add("mark", SKEL_TAIL, tf)
+            add("cut", SKEL_GAPS, tf)
+        else:
+            add("fur", SKEL_TAIL, tf)
+            add("ink", SKEL_TAIL, tf)
+            add("thin", SKEL_JOINTS, tf)
+        return
+    if OPTS["animal"] == "devil":
+        # Thin S-curved tail; the spade is its heavy head on standalone marks.
+        add("ink", DEVIL_TAIL, tf)
+        if solid:
+            add("mark", SPADE, _spade_tf(tf, 1.15 / min(sx, sy)))
+        else:
+            sp = _spade_tf(tf, max(1.0, 0.95 / min(sx, sy)))
+            add("fur", SPADE, sp)
+            add("ink", SPADE, sp)
         return
     if OPTS["animal"] == "cat":
         # Thin curling tail; standalone marks get a round bean at the curl so they keep
@@ -706,6 +917,14 @@ def fox_head_d(cx, cy, w, ear=0.62):
             f" C{f(r + 0.1 * w)},{f(cy + 0.32 * w)} {f(cx + 0.42 * w)},{f(chin[1])} {f(cx)},{f(chin[1])}"
             f" C{f(cx - 0.42 * w)},{f(chin[1])} {f(l - 0.1 * w)},{f(cy + 0.32 * w)} {f(l)},{f(cy)} Z")
         return d, chin
+    if OPTS["animal"] == "skel":   # human skull: dome cranium, cheekbones, narrower jaw
+        chin = (cx, cy + 0.62 * w)
+        d = (f"M{f(l)},{f(cy + 0.12 * w)} C{f(l)},{f(cy - 0.5 * w)} {f(r)},{f(cy - 0.5 * w)} {f(r)},{f(cy + 0.12 * w)}"
+             f" C{f(r)},{f(cy + 0.3 * w)} {f(cx + 0.36 * w)},{f(cy + 0.36 * w)} {f(cx + 0.32 * w)},{f(cy + 0.44 * w)}"
+             f" C{f(cx + 0.3 * w)},{f(cy + 0.58 * w)} {f(cx + 0.16 * w)},{f(chin[1])} {f(cx)},{f(chin[1])}"
+             f" C{f(cx - 0.16 * w)},{f(chin[1])} {f(cx - 0.3 * w)},{f(cy + 0.58 * w)} {f(cx - 0.32 * w)},{f(cy + 0.44 * w)}"
+             f" C{f(cx - 0.36 * w)},{f(cy + 0.36 * w)} {f(l)},{f(cy + 0.3 * w)} {f(l)},{f(cy + 0.12 * w)} Z")
+        return d, chin
     if OPTS["animal"] == "cat":
         chin = (cx, cy + 0.62 * w)
         d = f"M{f(l)},{f(cy)}" + ears(l, r, cy, ear * w) + (
@@ -720,14 +939,38 @@ def fox_head_d(cx, cy, w, ear=0.62):
     return d, chin
 
 
+def skel_mark(x, y, angle, length, girth, flip=False):
+    """Solid bony tail for standalone marks: thick end at (x, y), tapering along angle."""
+    k = OPTS["punct_scale"]
+    tf = Transform().translate(x, y).rotate(math.radians(angle)).scale(length * k / 62, (-girth if flip else girth) * k / 12)
+    add("mark", SKEL_TAIL, tf)
+    add("cut", SKEL_GAPS, tf)
+
+
 def comma_tail(bx, by):
     """Comma: a little tail rising from its thin base at (bx, by) to a bushy top, like a comma's
-    heavy head with the stroke trailing down-left."""
+    heavy head with the stroke trailing down-left. Devil: a horn, thick at the top."""
+    if OPTS["animal"] == "skel":
+        a = math.radians(-58)
+        skel_mark(bx + 19 * math.cos(a), by + 19 * math.sin(a), 122, 21, 11)
+        return
+    if OPTS["animal"] == "devil":
+        a = math.radians(-58)
+        horn_mark(bx + 19 * math.cos(a), by + 19 * math.sin(a), 122, 21, 12, flip=True)
+        return
     minitail(bx, by, -58, 0.46, 0.44, solid=True, head=True)
 
 
 def turned_tail(bx, by):
     """Opening quote: the comma tail turned half a turn (base at top right, bushy end below)."""
+    if OPTS["animal"] == "skel":
+        a = math.radians(122)
+        skel_mark(bx + 19 * math.cos(a), by + 19 * math.sin(a), -58, 21, 11)
+        return
+    if OPTS["animal"] == "devil":
+        a = math.radians(122)
+        horn_mark(bx + 19 * math.cos(a), by + 19 * math.sin(a), -58, 21, 12, flip=True)
+        return
     minitail(bx, by, 122, 0.46, 0.44, solid=True, head=True)
 
 
@@ -746,7 +989,12 @@ def _comma():
 @glyph("!")
 def _exclam():
     # The stem is an upright bushy tail: wide at the top like a classic "!" wedge.
-    minitail(50, 80, -90, 0.66, 0.46, solid=True, head=True)   # heavy round top, clear of the paw
+    if OPTS["animal"] == "devil":   # a horn, point down
+        horn_mark(50, 40, 90, 44, 12)
+    elif OPTS["animal"] == "skel":
+        skel_mark(50, 40, 90, 44, 12, flip=True)
+    else:
+        minitail(50, 80, -90, 0.66, 0.46, solid=True, head=True)   # heavy round top, clear of the paw
     paw(50, 105, 16)
     return ""
 
@@ -764,13 +1012,22 @@ def _floppy_ear_mark(x):
     add("ink", d)
 
 
+def _bone_quote(x):
+    """Skeleton straight quote: a little upright bone."""
+    k = OPTS["punct_scale"]
+    add("mark", bone_d(36, 60, 0, 4.6 * k), Transform().translate(x, 0).rotate(math.radians(90)).translate(-48, 0))
+
+
 @glyph("'")
 def _quotesingle():
     # One fox ear (the cat ear is shortened, so its apex starts higher to reach cap height).
     if OPTS["animal"] == "dog":
         _floppy_ear_mark(46)
         return ""
-    ay = 17 if OPTS["animal"] == "cat" else 30
+    if OPTS["animal"] == "skel":
+        _bone_quote(50)
+        return ""
+    ay = {"cat": 17, "skel": 17, "devil": 22}.get(OPTS["animal"], 30)
     return "M44,58" + ear((44, 58), (47, ay), (57, 58)) + " Z"
 
 
@@ -781,7 +1038,11 @@ def _quotedbl():
         _floppy_ear_mark(36)
         _floppy_ear_mark(56)
         return ""
-    ay = 17 if OPTS["animal"] == "cat" else 30
+    if OPTS["animal"] == "skel":
+        _bone_quote(41)
+        _bone_quote(59)
+        return ""
+    ay = {"cat": 17, "skel": 17, "devil": 22}.get(OPTS["animal"], 30)
     return "M33,58" + ear((33, 58), (35, ay), (46, 58)) + " Z M54,58" + ear((54, 58), (65, ay), (67, 58)) + " Z"
 
 
@@ -825,6 +1086,19 @@ def dash(x0, x1, y=72):
     if OPTS["animal"] == "dog":
         r = 5.2 * OPTS["punct_scale"]
         add("mark", bone_d(x0 - 1, x1 + 1, y, r))
+        return
+    if OPTS["animal"] == "devil":   # a horn lying flat, tip at the right
+        horn_mark(x0 + 2, y, -3, x1 - x0, 8.5, flip=True)
+        return
+    if OPTS["animal"] == "skel":    # a row of vertebrae (a spine)
+        k = OPTS["punct_scale"]
+        t = 2.9 * k
+        add("mark", f"M{f(x0 + t)},{f(y - t)} L{f(x1 - t)},{f(y - t)} A{f(t)},{f(t)} 0 0,1 {f(x1 - t)},{f(y + t)} "
+                    f"L{f(x0 + t)},{f(y + t)} A{f(t)},{f(t)} 0 0,1 {f(x0 + t)},{f(y - t)} Z")
+        n = max(2, round((x1 - x0) / 11))
+        for j in range(1, n):
+            x = x0 + (x1 - x0) * j / n
+            add("cut", f"M{f(x - 0.75)},{f(y - t - 1)} L{f(x + 0.75)},{f(y - t - 1)} L{f(x + 0.75)},{f(y + t + 1)} L{f(x - 0.75)},{f(y + t + 1)} Z")
         return
     minitail(x0, y + 3, 0, (x1 - x0) / 66, 0.34, solid=True)
 
@@ -884,7 +1158,9 @@ def _bullet():
     add("mark", d)
     for sign in (-1, 1):
         x, y = cx + sign * 0.16 * w, cy + 0.21 * w
-        if OPTS["animal"] in ("cat", "dog"):  # round eyes; the fox's slanted ones looked angry on a cat
+        if OPTS["animal"] == "skel":           # big round sockets
+            add("cut", ellipse_d(x, y, 0.085 * w, 0.095 * w))
+        elif OPTS["animal"] in ("cat", "dog"):  # round eyes; the fox's slanted ones looked angry on a cat
             add("cut", ellipse_d(x, y, 0.06 * w, 0.075 * w))
         else:
             add("cut", ellipse_d(x, y, 0.085 * w, 0.04 * w), rotate_about(-sign * 24, x, y))
@@ -1176,8 +1452,13 @@ def emoji_face(eyes="dot", mouth="smile", extras=(), tilt=0, animal=None):
     with _Animal(animal), _Tilt(tilt):
         cat = OPTS["animal"] == "cat"
         dog = OPTS["animal"] == "dog"
+        devil = OPTS["animal"] == "devil"
+        skel = OPTS["animal"] == "skel"
         cx = 50
-        if dog:
+        if skel:
+            cy, w, ear = 50, 74, 0.0
+            ey, edx, ny, my, mw = cy + 0.1 * w, 0.2 * w, cy + 0.3 * w, cy + 0.4 * w, 8
+        elif dog:
             cy, w, ear = 52, 78, 0.42
             ey, edx, ny, my, mw = cy + 0.15 * w, 0.2 * w, cy + 0.33 * w, cy + 0.41 * w, 9
         elif cat:
@@ -1186,7 +1467,9 @@ def emoji_face(eyes="dot", mouth="smile", extras=(), tilt=0, animal=None):
         else:
             cy, w, ear = 46, 80, 0.34
             ey, edx, ny, my, mw = cy + 0.17 * w, 0.2 * w, cy + 0.38 * w, cy + 0.45 * w, 8
-        top = cy - ear * w * 1.15 * (CAT_EAR if cat else 0.35 if dog else 1)   # ear tips
+        top = cy - ear * w * 1.15 * (CAT_EAR if cat else 0.35 if dog else HORN if devil else 1)   # ear tips
+        if skel:
+            top = cy - 0.36 * w   # top of the cranium
         d, chin = fox_head_d(cx, cy, w, ear)
         add("fur", d)
         add("ink", d)
@@ -1200,6 +1483,18 @@ def emoji_face(eyes="dot", mouth="smile", extras=(), tilt=0, animal=None):
                                f"C{f(cx - 1.3)},{f(ny + 2.8)} {f(cx - 4.4)},{f(ny + 1)} {f(cx - 4.4)},{f(ny - 1.4)} Z")
                 add("light", ellipse_d(cx - 1.6, ny - 1.6, 1.1, 0.7))
                 add("cut", ellipse_d(cx - 1.6, ny - 1.6, 1.1, 0.7))
+        elif skel:    # eye sockets (shaded), nose hole, cheekbones
+            for sign in (-1, 1):
+                add("shade", ellipse_d(cx + sign * edx, ey, 9.5, 9), rotate_about(sign * 10, cx + sign * edx, ey))
+            with _Scale(k, cx, ny):
+                add("inkfill", f"M{f(cx)},{f(ny + 2.6)} L{f(cx - 3)},{f(ny - 1)} Q{f(cx - 2.6)},{f(ny - 3)} {f(cx)},{f(ny - 1.6)} "
+                               f"Q{f(cx + 2.6)},{f(ny - 3)} {f(cx + 3)},{f(ny - 1)} Z")
+            for sign in (-1, 1):   # cheekbones
+                add("thin", f"M{f(cx + sign * 0.42 * w)},{f(ny - 3)} Q{f(cx + sign * 0.36 * w)},{f(ny + 2)} {f(cx + sign * 0.27 * w)},{f(ny + 2)}")
+        elif devil:   # no muzzle; two small nostrils
+            with _Scale(k, cx, ny):
+                for sign in (-1, 1):
+                    add("inkfill", ellipse_d(cx + sign * 1.6, ny, 1.1, 0.9))
         elif cat:
             add("light", ellipse_d(cx, cy + 0.34 * w, 0.27 * w, 0.17 * w))
             with _Scale(k, cx, ny):
@@ -1246,6 +1541,12 @@ def _one_eye(kind, side, sign, x, y):
             k = "dot"
         if k == "dot":
             _eye_dot(x, y)
+        elif k == "socket":      # 💀: big dark eye sockets
+            add("inkfill", ellipse_d(x, y, 5.6, 6.2), rotate_about(sign * 12, x, y))
+        elif k == "sly":         # 😈: half-closed, lids sloping down to the middle, brows
+            add("inkfill", f"M{f(x - 5)},{f(y - 1)} L{f(x + 5)},{f(y - 1)} Q{f(x + 4.6)},{f(y + 4)} {f(x)},{f(y + 4)} "
+                           f"Q{f(x - 4.6)},{f(y + 4)} {f(x - 5)},{f(y - 1)} Z", rotate_about(-sign * 18, x, y))
+            feature(f"M{f(x - sign * 5)},{f(y - 4)} L{f(x + sign * 6)},{f(y - 8.5)}")
         elif k == "tall":        # big open eyes (😀)
             add("inkfill", ellipse_d(x, y, 2.6, 4.8))
         elif k == "happy":       # ^ ^ (smiling, closed)
@@ -1295,6 +1596,24 @@ def _mouth(kind, cx, y, w, cat):
         colored("pink", f"M{f(cx - 3)},{f(y + 3)} L{f(cx + 3)},{f(y + 3)} L{f(cx + 3)},{f(y + 8)} "
                         f"Q{f(cx + 3)},{f(y + 11)} {f(cx)},{f(y + 11)} Q{f(cx - 3)},{f(y + 11)} {f(cx - 3)},{f(y + 8)} Z", outline="thin")
         add("cut", f"M{f(cx - 3)},{f(y + 3)} L{f(cx + 3)},{f(y + 3)} L{f(cx + 3)},{f(y + 8)} L{f(cx - 3)},{f(y + 8)} Z")
+    elif kind == "skull":  # 💀: a row of teeth
+        colored("light", rrect_d(cx - 0.9 * w, y - 1, cx + 0.9 * w, y + 5, 1.5), outline="dstroke")
+        feature(" ".join(f"M{f(cx + j * 0.45 * w)},{f(y - 1)} L{f(cx + j * 0.45 * w)},{f(y + 5)}" for j in (-1, 0, 1)))
+    elif kind == "evil":   # 😈: a wide sly grin, corners up, two fangs
+        a = 1.25 * w
+        add("inkfill", f"M{f(cx - a)},{f(y - 4)} Q{f(cx)},{f(y + 6)} {f(cx + a)},{f(y - 4)} Q{f(cx)},{f(y + 12)} {f(cx - a)},{f(y - 4)} Z")
+        for sign in (-1, 1):
+            xf = cx + sign * 0.4 * a
+            fang = f"M{f(xf - 1.8)},{f(y + 0.2)} L{f(xf + 1.8)},{f(y + 0.2)} L{f(xf)},{f(y + 4)} Z"
+            add("light", fang)
+            add("cut", fang)
+    elif kind == "snarl":  # 👿: open turned-down mouth, fangs hanging from the top
+        add("inkfill", f"M{f(cx - w)},{f(y + 6)} Q{f(cx)},{f(y - 8)} {f(cx + w)},{f(y + 6)} Z")
+        for sign in (-1, 1):
+            xf = cx + sign * 0.38 * w
+            fang = f"M{f(xf - 1.7)},{f(y + 0.6)} L{f(xf + 1.7)},{f(y + 0.6)} L{f(xf)},{f(y + 4.4)} Z"
+            add("light", fang)
+            add("cut", fang)
     elif kind == "smirk":  # 😉: one corner up
         feature(f"M{f(cx - w)},{f(y)} Q{f(cx)},{f(y + 5)} {f(cx + w)},{f(y - 3)}")
     elif kind == "small":
@@ -1408,6 +1727,9 @@ FACES = {
     "\U0001F98A": dict(eyes="dot", mouth="none", animal="fox"),                        # 🦊
     "\U0001F431": dict(eyes="tall", mouth="cat", animal="cat"),                        # 🐱
     "\U0001F436": dict(eyes="tall", mouth="pant", animal="dog"),                       # 🐶
+    "\U0001F608": dict(eyes="sly", mouth="evil", animal="devil"),                      # 😈
+    "\U0001F480": dict(eyes="socket", mouth="skull", animal="skel"),                   # 💀
+    "\U0001F47F": dict(eyes="angry", mouth="snarl", animal="devil"),                   # 👿
 }
 
 for _ch, _kw in FACES.items():
@@ -1505,6 +1827,9 @@ def _paw_mitten(cx, cy, w, h, deg=0):
 
 @glyph("\U0001F44D")
 def _thumbs_up():                                                   # 👍
+    if OPTS["animal"] == "skel":
+        _skel_hands("thumb")
+        return ""
     # The whole animal is the thumbs-up: its body is the fist and its tail, held
     # straight up, is the thumb (for a cat, tail-up is also a friendly hello).
     # A drawn paw-fist read as a "like" button.
@@ -1576,13 +1901,17 @@ def _posing_animal(pose):
 # tail and shading. Colour roles: shade (darker fur), sock (fox legs, Siamese
 # points), iris (eye colour, per animal).
 
-IRIS = {"fox": "#d9932b", "cat": "#8fbf4f", "dog": "#7a4a22"}
+IRIS = {"fox": "#d9932b", "cat": "#8fbf4f", "dog": "#7a4a22", "devil": "#f2c94c", "skel": "#8fe3ff"}
 
 
 def _rich_head(cx, cy, w):
     """Detailed head with face. Draws its fills, features and outline; returns (d, chin)."""
     if OPTS["animal"] == "dog":
         return _rich_dog_head(cx, cy, w)
+    if OPTS["animal"] == "devil":
+        return _rich_devil_head(cx, cy, w)
+    if OPTS["animal"] == "skel":
+        return _rich_skull(cx, cy + 0.12 * w, w)
     cat = OPTS["animal"] == "cat"
     l, r = cx - w / 2, cx + w / 2
     eh = (0.62 if cat else 0.5) * w
@@ -1689,6 +2018,77 @@ def _rich_dog_head(cx, cy, w):
     return d, chin
 
 
+def _rich_devil_head(cx, cy, w):
+    """Detailed devil head: curved horns with ridges, pointed chin with a little goatee,
+    yellow slit-pupil eyes under sly brows, a wide grin with fangs, cheek shading."""
+    d, chin = fox_head_d(cx, cy, w, 0.5)
+    add("fur", d)
+    add("ink", d)
+    add("shade", f"M{f(cx - 0.05 * w)},{f(chin[1] - 0.1 * w)} L{f(cx + 0.05 * w)},{f(chin[1] - 0.1 * w)} "
+                 f"L{f(cx)},{f(chin[1] + 0.1 * w)} Z")                                      # goatee
+    add("thin", f"M{f(cx - 0.05 * w)},{f(chin[1] - 0.1 * w)} L{f(cx)},{f(chin[1] + 0.1 * w)} L{f(cx + 0.05 * w)},{f(chin[1] - 0.1 * w)}")
+    for sign in (-1, 1):
+        add("shade", ellipse_d(cx + sign * 0.3 * w, cy + 0.38 * w, 0.08 * w, 0.05 * w))   # cheeks
+    ey, edx = cy + 0.24 * w, 0.18 * w
+    for sign in (-1, 1):
+        x = cx + sign * edx
+        rot = rotate_about(-sign * 22, x, ey)
+        eye = (f"M{f(x - 0.1 * w)},{f(ey - 0.02 * w)} L{f(x + 0.1 * w)},{f(ey - 0.02 * w)} "
+               f"Q{f(x + 0.09 * w)},{f(ey + 0.07 * w)} {f(x)},{f(ey + 0.07 * w)} Q{f(x - 0.09 * w)},{f(ey + 0.07 * w)} {f(x - 0.1 * w)},{f(ey - 0.02 * w)} Z")
+        add("iris", eye, rot)
+        add("thin", eye, rot)
+        add("inkfill", ellipse_d(x, ey + 0.025 * w, 0.02 * w, 0.042 * w), rot)            # slit pupil
+        add("inkfill", f"M{f(x - sign * 0.05 * w)},{f(ey - 0.07 * w)} L{f(x + sign * 0.13 * w)},{f(ey - 0.15 * w)} "
+                       f"L{f(x + sign * 0.12 * w)},{f(ey - 0.11 * w)} Z")                       # brow
+    ny = cy + 0.42 * w
+    for sign in (-1, 1):
+        add("inkfill", ellipse_d(cx + sign * 0.03 * w, ny, 0.018 * w, 0.013 * w))
+    gy, a = cy + 0.5 * w, 0.17 * w
+    add("inkfill", f"M{f(cx - a)},{f(gy - 0.03 * w)} Q{f(cx)},{f(gy + 0.08 * w)} {f(cx + a)},{f(gy - 0.03 * w)} "
+                   f"Q{f(cx)},{f(gy + 0.14 * w)} {f(cx - a)},{f(gy - 0.03 * w)} Z")
+    for sign in (-1, 1):
+        xf = cx + sign * 0.07 * w
+        fang = f"M{f(xf - 0.025 * w)},{f(gy + 0.015 * w)} L{f(xf + 0.025 * w)},{f(gy + 0.015 * w)} L{f(xf)},{f(gy + 0.065 * w)} Z"
+        add("light", fang)
+        add("cut", fang)
+    return d, chin
+
+
+def _rich_skull(cx, cy, w):
+    """Detailed skull head: hollow ears, deep eye sockets with a glowing point, a nose hole,
+    cheekbones, a jaw line and a row of teeth, a crack on the cranium."""
+    d, chin = fox_head_d(cx, cy, w, 0.62)
+    add("fur", d)
+    add("ink", d)
+    ey, edx = cy + 0.12 * w, 0.19 * w
+    for sign in (-1, 1):
+        x = cx + sign * edx
+        add("inkfill", ellipse_d(x, ey, 0.12 * w, 0.13 * w), rotate_about(sign * 12, x, ey))
+        g = ellipse_d(x + sign * 0.01 * w, ey + 0.01 * w, 0.03 * w, 0.03 * w)
+        add("iris", g)
+        add("cut", g)
+        add("shade", f"M{f(cx + sign * 0.3 * w)},{f(cy + 0.36 * w)} Q{f(cx + sign * 0.36 * w)},{f(cy + 0.3 * w)} "
+                     f"{f(cx + sign * 0.42 * w)},{f(cy + 0.28 * w)} L{f(cx + sign * 0.4 * w)},{f(cy + 0.38 * w)} Z")   # cheekbone
+    ny = cy + 0.38 * w
+    add("inkfill", f"M{f(cx)},{f(ny + 0.05 * w)} L{f(cx - 0.05 * w)},{f(ny - 0.02 * w)} Q{f(cx - 0.045 * w)},{f(ny - 0.055 * w)} {f(cx)},{f(ny - 0.03 * w)} "
+                   f"Q{f(cx + 0.045 * w)},{f(ny - 0.055 * w)} {f(cx + 0.05 * w)},{f(ny - 0.02 * w)} Z")
+    ty = cy + 0.49 * w
+    colored("light", rrect_d(cx - 0.16 * w, ty - 0.035 * w, cx + 0.16 * w, ty + 0.035 * w, 0.01 * w), outline="thin")
+    add("thin", " ".join(f"M{f(cx + j * 0.064 * w)},{f(ty - 0.035 * w)} L{f(cx + j * 0.064 * w)},{f(ty + 0.035 * w)}" for j in (-2, -1, 0, 1, 2)))
+    add("thin", f"M{f(cx + 0.08 * w)},{f(cy - 0.02 * w)} L{f(cx + 0.11 * w)},{f(cy + 0.04 * w)} L{f(cx + 0.08 * w)},{f(cy + 0.08 * w)}")   # crack
+    return d, chin
+
+
+def _ribs(cx, top, n=4, w=11):
+    """Ribcage lines over a chest: curved ribs either side of a breastbone."""
+    add("thin", f"M{f(cx)},{f(top)} L{f(cx)},{f(top + 4.2 * n)}")
+    for j in range(n):
+        y = top + 1.5 + j * 4.2
+        ww = w * (1 - 0.12 * j)
+        for sign in (-1, 1):
+            add("thin", f"M{f(cx)},{f(y)} Q{f(cx + sign * ww * 0.8)},{f(y - 1.5)} {f(cx + sign * ww)},{f(y + 2.5)}")
+
+
 def _palm(x, y, r, deg=0):
     """Raised paw seen palm-on: fur paw, a main pad and four toe beans."""
     tf = rotate_about(deg, x, y)
@@ -1767,7 +2167,10 @@ def _rich_sitting(pose):
         add("thin", f"M{f(x - sign * 2)},{f(60)} L{f(x - sign * 4)},{f(65)} M{f(x + sign * 1)},{f(70)} L{f(x - sign * 1)},{f(75)}")
     add("shade", ellipse_d(50, 57, 10, 3))                                          # under the chin
     add("light", "M40,55 C37,65 39,77 44,85 L46,81 L48,88 L50,83 L52,88 L54,81 L56,85 C61,77 63,65 60,55 Z")   # chest ruff
-    add("thin", "M44,64 L46,68 M56,64 L54,68")                                     # chest tufts
+    if OPTS["animal"] == "skel":
+        _ribs(50, 60, 4, 10)
+    else:
+        add("thin", "M44,64 L46,68 M56,64 L54,68")                                 # chest tufts
     add("thin", "M38,104.6 C45,105.2 55,105.2 62,104.6")                             # ground line between the feet
     for x in (31, 69):                                                              # hind feet
         _side_paw(x, 102, 7.5, 3.4, 0, 0)
@@ -1879,28 +2282,124 @@ def _rich_thumbs_up():
     colored("fur", neck, outline=None)
     add("ink", "M60,58 C61,53 63,50 66,47 M74,64 C77,59 79,54 79,49")              # nape, throat
     add("light", "M66,59 C72,61 75,67 73,75 L70,72 L69,77 L67,72 L65,76 L63,70 Z")   # chest ruff
-    add("thin", "M30,66 C36,70 38,78 36,86 M58,61 L56,65 M62,63 L60,67 M48,61 L46,64")   # fur
+    if OPTS["animal"] == "skel":   # ribs along the side
+        add("thin", " ".join(f"M{f(x)},{f(61)} Q{f(x + 3)},{f(70)} {f(x + 1)},{f(80)}" for x in (40, 46, 52, 58)))
+    else:
+        add("thin", "M30,66 C36,70 38,78 36,86 M58,61 L56,65 M62,63 L60,67 M48,61 L46,64")   # fur
     if cat:
         for x in (38, 46, 54):
             add("shade", f"M{f(x - 2.2)},{f(58.6)} L{f(x)},{f(68)} L{f(x + 2.2)},{f(58.4)} Z")
     _rich_head(72, 36 if cat else 33, 34)     # same head size as the other gesture animals
 
 
+def _bone_seg(x0, y0, x1, y1, r):
+    """One finger bone (phalanx/metacarpal): a capsule with knuckle ends."""
+    dx, dy = x1 - x0, y1 - y0
+    n = math.hypot(dx, dy) or 1
+    nx, ny = -dy / n * r, dx / n * r
+    d = (f"M{f(x0 + nx)},{f(y0 + ny)} L{f(x1 + nx)},{f(y1 + ny)} A{f(r)},{f(r)} 0 0,0 {f(x1 - nx)},{f(y1 - ny)} "
+         f"L{f(x0 - nx)},{f(y0 - ny)} A{f(r)},{f(r)} 0 0,0 {f(x0 + nx)},{f(y0 + ny)} Z")
+    colored("fur", d, outline="thin")
+
+
+def _bone_finger(x, y, deg, lengths, r):
+    """A chain of finger bones from (x, y) along deg (0 = up), each joint bending a little."""
+    a = deg
+    for k, ln in enumerate(lengths):
+        t = math.radians(a)
+        x1, y1 = x + ln * math.sin(t), y - ln * math.cos(t)
+        _bone_seg(x, y, x1, y1, r * (1 - 0.12 * k))
+        x, y = x1 + 0.9 * math.sin(t), y1 - 0.9 * math.cos(t)
+
+
+def _bone_hand(cx, cy, deg=0, mirror=False, scale=1.0, fingers=(1, 1, 1, 1), thumb=1.0):
+    """Skeleton hand, palm up the page, wrist at the bottom: carpal block, metacarpals,
+    finger bones (fingers: 0..1 how extended each is) and a thumb out to the side."""
+    PAINTER[0] = True
+    sx = -1 if mirror else 1
+    def P(x, y):   # hand space -> page
+        x *= sx * scale
+        y *= scale
+        t = math.radians(deg)
+        return cx + x * math.cos(t) - y * math.sin(t), cy + x * math.sin(t) + y * math.cos(t)
+    r = 2.2 * scale
+    colored("fur", "M" + " L".join(f"{f(a)},{f(b)}" for a, b in (P(-6, 22), P(6, 22), P(8, 14), P(-8, 14))) + " Z", outline="thin")   # wrist
+    colored("fur", ellipse_d(*P(0, 10), 8.5 * scale, 5 * scale), outline="thin")                                     # carpals
+    for k, (bx, ext) in enumerate(zip((-6.6, -2.2, 2.2, 6.6), fingers)):
+        x0, y0 = P(bx * 0.8, 7)
+        x1, y1 = P(bx, -6)
+        _bone_seg(x0, y0, x1, y1, r)
+        lens = [l * scale * (0.92 if k in (0, 3) else 1) for l in (7, 5.5, 4)]
+        if ext >= 0.5:
+            _bone_finger(x1, y1, deg + sx * bx * 1.6, lens, r * 0.95)
+        else:   # curled: the finger folds down over the palm
+            _bone_finger(x1, y1, deg + sx * 90 + 180 * (1 - sx) / 2 * 0 + (180 if True else 0), lens[:2], r * 0.95)
+    tx0, ty0 = P(-8, 8)
+    _bone_finger(tx0, ty0, deg - sx * (55 - 40 * (1 - thumb)), [6 * scale, 5 * scale, 4 * scale], r)
+
+
+def _skel_hands(pose):
+    if pose == "wave":
+        _bone_hand(52, 58, -12, scale=1.6)
+        feature("M84,24 Q92,36 85,48 M90,16 Q101,36 91,56")
+    elif pose == "pray":
+        _bone_hand(42, 58, 10, mirror=True, scale=1.5)
+        _bone_hand(58, 58, -10, scale=1.5)
+    elif pose == "clap":
+        _bone_hand(36, 62, 28, mirror=True, scale=1.35)
+        _bone_hand(64, 62, -28, scale=1.35)
+        colored("yellow", sparkle_d(50, 30, 6), outline="thin")
+        feature("M38,18 L42,24 M50,12 L50,20 M62,18 L58,24")
+    elif pose == "thumb":   # a bony fist, side on, thumb straight up
+        PAINTER[0] = True
+        colored("fur", "M30,96 L44,96 L48,86 L30,84 Z", outline="thin")                       # wrist
+        colored("fur", rrect_d(30, 58, 54, 88, 7), outline="thin")                            # palm (metacarpals)
+        add("thin", "M36,62 L37,84 M42,61 L43,85 M48,61 L48,85")
+        for k, y in enumerate((60, 67, 74, 81)):                                              # curled fingers
+            _bone_seg(52, y + 2, 66 - k, y + 2, 3.1)
+            _bone_seg(66 - k, y + 2.2, 66 - k, y + 6.6, 2.6)
+        _bone_finger(36, 60, 2, [11, 9, 7], 3.3)                                              # thumb up
+
+
 @glyph("\U0001F64F")
-def _pray():                                                        # 🙏
+def _pray():
+    if OPTS["animal"] == "skel":
+        _skel_hands("pray")
+        return ""                                                        # 🙏
     _rich_sitting("pray") if OPTS["detail"] else _posing_animal("pray")
     return ""
 
 
 @glyph("\U0001F44F")
-def _clap():                                                        # 👏
+def _clap():
+    if OPTS["animal"] == "skel":
+        _skel_hands("clap")
+        return ""                                                        # 👏
     _rich_clap_side() if OPTS["detail"] else _posing_animal("clap")
     return ""
 
 
 @glyph("\U0001F44B")
-def _wave():                                                        # 👋
+def _wave():
+    if OPTS["animal"] == "skel":
+        _skel_hands("wave")
+        return ""                                                        # 👋
     _rich_sitting("wave") if OPTS["detail"] else _posing_animal("wave")
+    return ""
+
+
+@glyph("\u2620")
+def _skull_crossbones():                                            # ☠
+    with _Animal("skel"):
+        PAINTER[0] = True
+        for deg in (-35, 35):
+            colored("light", bone_d(14, 86, 80, 6.5), rotate_about(deg, 50, 80))
+        colored("light", "M24,46 C24,22 36,12 50,12 C64,12 76,22 76,46 C76,56 70,62 66,64 L66,74 L34,74 L34,64 "
+                         "C30,62 24,56 24,46 Z")
+        for x in (39, 61):
+            add("inkfill", ellipse_d(x, 42, 7.5, 8.5))
+        add("inkfill", "M50,58 L46,52 Q50,49 54,52 Z")
+        add("thin", "M42,64 L42,74 M50,64 L50,74 M58,64 L58,74")
     return ""
 
 
@@ -1969,6 +2468,39 @@ def _black_square():                                                # ⬛
         add("inkfill", "M34,104 L34,82 C34,66 66,66 66,82 L66,104 Z")             # doorway
         _Animal_dog_head_peek()
         return ""
+    if OPTS["animal"] == "skel":   # a skeleton peeking out of its coffin
+        PAINTER[0] = True
+        coffin = "M38,14 L62,14 L76,34 L68,104 L32,104 L24,34 Z"
+        colored("brown", coffin)
+        add("inkfill", "M41,20 L59,20 L70,35 L63,98 L37,98 L30,35 Z")                     # open, dark inside
+        colored("fur", "M38,62 C36,46 42,38 50,38 C58,38 64,46 62,62 C62,70 58,74 50,74 C42,74 38,70 38,62 Z")   # skull
+        for x in (44.5, 55.5):
+            add("inkfill", ellipse_d(x, 55, 3.6, 4.2))
+        add("inkfill", "M50,64 L48,61 Q50,59.5 52,61 Z")
+        add("thin", "M44,69 L56,69 M47,67 L47,71 M50,67 L50,71 M53,67 L53,71")
+        for x in (33, 37, 41):                                                            # bony fingers on the rim
+            add("ink", f"M{f(x)},{f(84)} L{f(x - 1)},{f(78)} L{f(x - 3)},{f(74)}")
+        return ""
+    if OPTS["animal"] == "devil":  # a devil in its dark pit, flames licking up behind
+        PAINTER[0] = True
+        for x, hgt, wd in ((22, 30, 9), (40, 40, 10), (62, 36, 10), (79, 28, 9)):
+            colored("red", _flame_d(x, 58, hgt, wd), outline="thin")
+            colored("yellow", _flame_d(x, 58, hgt * 0.55, wd * 0.5), outline=None)
+        add("inkfill", rrect_d(16, 50, 84, 104, 5))                                     # the pit
+        for sign in (-1, 1):                                                              # horns over the rim
+            x = 50 + sign * 13
+            hd = (f"M{f(x - sign * 5)},{f(58)} C{f(x + sign * 3)},{f(52)} {f(x + sign * 7)},{f(44)} {f(x + sign * 4)},{f(36)} "
+                  f"C{f(x + sign * 1)},{f(44)} {f(x - sign * 3)},{f(50)} {f(x - sign * 11)},{f(52)} Z")
+            colored("ear", hd, outline="thin")
+        for x in (42, 58):                                                                # glowing eyes
+            e = f"M{f(x - 4.5)},{f(64)} L{f(x + 4.5)},{f(64)} Q{f(x + 4)},{f(69)} {f(x)},{f(69)} Q{f(x - 4)},{f(69)} {f(x - 4.5)},{f(64)} Z"
+            tf = rotate_about(18 if x < 50 else -18, x, 66)
+            add("yellow", e, tf)
+            add("cut", e, tf)
+        grin = "M38,78 Q50,88 62,78 Q50,92 38,78 Z"
+        add("yellow", grin)
+        add("cut", grin)
+        return ""
     if OPTS["animal"] == "cat":
         colored("fur", "M30,57 C30,36 70,36 70,57 Z")               # head above the box rim
         add("ink", "M30,57 C30,36 70,36 70,57")
@@ -1994,6 +2526,12 @@ def _black_square():                                                # ⬛
             add("cut", e)
         feature("M14,96 L20,92 M80,92 L86,96 M30,64 L34,62")               # pebbles / grass
     return ""
+
+
+def _flame_d(x, base, h, w):
+    """A flame tongue standing on y=base, h tall, w half-width, tip leaning a little right."""
+    return (f"M{f(x - w)},{f(base)} C{f(x - w * 1.1)},{f(base - h * 0.45)} {f(x - w * 0.2)},{f(base - h * 0.6)} {f(x + w * 0.15)},{f(base - h)} "
+            f"C{f(x + w * 0.4)},{f(base - h * 0.62)} {f(x + w * 1.15)},{f(base - h * 0.45)} {f(x + w)},{f(base)} Z")
 
 
 def _Animal_dog_head_peek():
@@ -2062,16 +2600,43 @@ TONES = {   # light -> dark, one per modifier
     "fox": ["#f3e6cf", "#e6c28c", "#e9772e", "#9a5b34", "#3f3d44"],   # arctic cream, fennec, red, brown, dark
     "cat": ["#f1e2c8", "#f0a04b", "#a9a8b6", "#7d6250", "#3a3940"],   # cream, ginger, grey tabby, brown tabby, black
     "dog": ["#f3e6cf", "#e3a857", "#c98a45", "#7b4b2a", "#2f2b2b"],   # cream, golden, tan, chocolate, black
+    "devil": ["#f7c1b3", "#ee7a5f", "#d6402f", "#8e2a22", "#3a2326"],   # pale, coral, red, deep red, near black
+    "skel": ["#fbf6ea", "#efe3c8", "#dccaa3", "#a8957a", "#5c5348"],    # bone, aged to dark
 }
 
 EMOJI = "".join(FACES) + "❤♥\U0001F495\U0001F494✨⭐\U0001F525\U0001F4AF\U0001F389✅✔" \
-        "\U0001F44D\U0001F64F\U0001F44F\U0001F44B\U0001F43E\U0001F408\U0001F415\u2B1B\U0001FA79"
+        "\U0001F44D\U0001F64F\U0001F44F\U0001F44B\U0001F43E\U0001F408\U0001F415\u2B1B\U0001FA79\u2620"
+
+
+# Emoji that name an animal are drawn only in that animal's fonts (elsewhere the
+# system emoji font shows them): a fox font has no devil-coloured cat, and so on.
+OWN_EMOJI = {"\U0001F98A": "fox", "\U0001F431": "cat", "\U0001F408": "cat", "cat_black": "cat",
+             "\U0001F436": "dog", "\U0001F415": "dog", "\U0001F608": "devil", "\U0001F47F": "devil",
+             "\U0001F480": "skel", "\u2620": "skel"}
+
+
+def has(ch, animal=None):
+    """Does this animal's font draw ch (a character or a combined-emoji glyph name)?"""
+    animal = animal or OPTS["animal"]
+    return OWN_EMOJI.get(ch, animal) == animal
+
+
+def emoji_set(animal=None):
+    return "".join(c for c in EMOJI if has(c, animal))
+
+
+def sequences(animal=None):
+    return {k: v for k, v in SEQUENCES.items() if has(k, animal)}
 
 
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 DIGITS = "0123456789"
 PUNCT = ".,!?'\"‘’“”-–—:;…·•()/+=*#%&@$£€"
-ALL_CHARS = LETTERS + DIGITS + PUNCT + EMOJI
+ALL_CHARS = LETTERS + DIGITS + PUNCT + EMOJI   # every drawing; a font gets chars(animal)
+
+
+def chars(animal=None):
+    return LETTERS + DIGITS + PUNCT + emoji_set(animal)
 
 
 def elements(ch):
@@ -2178,7 +2743,11 @@ if __name__ == "__main__":
         OPTS["animal"] = "cat"
     if "--dog" in sys.argv:
         OPTS["animal"] = "dog"
-    chars = DIGITS + PUNCT if "--extras" in sys.argv else EMOJI if "--emoji" in sys.argv else LETTERS
+    if "--devil" in sys.argv:
+        OPTS["animal"] = "devil"
+    if "--skel" in sys.argv:
+        OPTS["animal"] = "skel"
+    chars = DIGITS + PUNCT if "--extras" in sys.argv else emoji_set() if "--emoji" in sys.argv else LETTERS
     coat = sys.argv[sys.argv.index("--coat") + 1] if "--coat" in sys.argv else None   # e.g. --coat Arctic / Mixed
     sys.stdout.write(build_sheet(mono="--mono" in sys.argv, chars=chars,
                                  cols=9 if "--extras" in sys.argv or "--emoji" in sys.argv else 6,

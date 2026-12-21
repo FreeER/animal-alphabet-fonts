@@ -55,6 +55,8 @@ header.top { padding-block: 32px 18px; }
 .hero .fx { font-family: "Fox Alphabet Color", var(--font-ui); font-size: clamp(44px, 9vw, 88px); }
 .hero .ct { font-family: "Cat Alphabet Color", var(--font-ui); font-size: clamp(44px, 9vw, 88px); }
 .hero .pp { font-family: "Puppy Alphabet Color", var(--font-ui); font-size: clamp(44px, 9vw, 88px); }
+.hero .dv { font-family: "Devil Alphabet Color", var(--font-ui); font-size: clamp(44px, 9vw, 88px); }
+.hero .sk { font-family: "Skeleton Alphabet Color", var(--font-ui); font-size: clamp(44px, 9vw, 88px); }
 .hero .amp { font-family: "Fox Alphabet Color", var(--font-ui); font-size: clamp(34px, 6vw, 60px); color: var(--muted); }
 .lede { max-width: 62ch; color: var(--muted); margin: 10px 0 0; }
 .lede b { color: var(--ink); font-weight: 600; }
@@ -161,8 +163,8 @@ code { font-family: var(--font-mono); font-size: .92em; }
 <style id="faces"></style>
 
 <header class="top wrap">
-  <h1 class="hero"><span class="fx">Fox</span><span class="amp">,</span><span class="ct">Cat</span><span class="amp">&amp;</span><span class="pp">Puppy</span></h1>
-  <p class="lede">Every family in the set: <b>3 animals</b>, one-colour <b>Ink</b> and <b>Color</b> fonts, a display cut and a
+  <h1 class="hero"><span class="fx">Fox</span><span class="amp">,</span><span class="ct">Cat</span><span class="amp">,</span><span class="pp">Puppy</span><span class="amp">,</span><span class="dv">Devil</span><span class="amp">&amp;</span><span class="sk">Skeleton</span></h1>
+  <p class="lede">Every family in the set: <b>5 creatures</b>, one-colour <b>Ink</b> and <b>Color</b> fonts, a display cut and a
     <b>Text</b> cut for small sizes, and every coat. Type below to try your own words.</p>
   <div class="downloads">
     <a class="dlbtn" id="dlAll" target="_blank" rel="noopener">Download all fonts (.zip)</a>
@@ -178,13 +180,13 @@ code { font-family: var(--font-mono); font-size: .92em; }
         <button class="chipbtn" type="button" data-preset="The quick brown fox jumps over the lazy cat!">Pangram</button>
         <button class="chipbtn" type="button" data-preset="ABCDEFGHIJKLM NOPQRSTUVWXYZ">A–Z</button>
         <button class="chipbtn" type="button" data-preset="0123456789 “Yes — 100%!” (£4.50 / $6 · 7:30…)">Digits &amp; marks</button>
-        <button class="chipbtn" type="button" data-preset="Love it ❤️😂 so cute 👍🦊🐱✨🎉">Emoji</button>
+        <button class="chipbtn" type="button" data-preset="Love it ❤️😂 so cute 👍🦊🐱🐶😈💀✨🎉">Emoji</button>
         <button class="chipbtn" type="button" data-preset="On fire ❤️‍🔥 black cat 🐈‍⬛ paws 👍🏻👍🏽👍🏿 👋🏾">Combined</button>
       </div>
     </div>
     <div class="row">
       <span class="seg" role="group" aria-label="Animal" data-filter="animal">
-        <button type="button" data-v="all" aria-pressed="true">All</button><button type="button" data-v="fox" aria-pressed="false">Fox</button><button type="button" data-v="cat" aria-pressed="false">Cat</button><button type="button" data-v="dog" aria-pressed="false">Puppy</button>
+        <button type="button" data-v="all" aria-pressed="true">All</button><button type="button" data-v="fox" aria-pressed="false">Fox</button><button type="button" data-v="cat" aria-pressed="false">Cat</button><button type="button" data-v="dog" aria-pressed="false">Puppy</button><button type="button" data-v="devil" aria-pressed="false">Devil</button><button type="button" data-v="skel" aria-pressed="false">Skeleton</button>
       </span>
       <span class="seg" role="group" aria-label="Kind" data-filter="kind">
         <button type="button" data-v="all" aria-pressed="true">All</button><button type="button" data-v="ink" aria-pressed="false">Ink</button><button type="button" data-v="color" aria-pressed="false">Color</button>
@@ -267,27 +269,33 @@ h1 { font-family: "Fox Alphabet Color";
     "Cat Alphabet Color": "CatAlphabet-Color", "Cat Alphabet Color Text": "CatAlphabet-ColorText",
     "Puppy Alphabet Ink": "PuppyAlphabet-Ink", "Puppy Alphabet Ink Text": "PuppyAlphabet-InkText",
     "Puppy Alphabet Color": "PuppyAlphabet-Color", "Puppy Alphabet Color Text": "PuppyAlphabet-ColorText",
+    "Devil Alphabet Ink": "DevilAlphabet-Ink", "Devil Alphabet Ink Text": "DevilAlphabet-InkText",
+    "Devil Alphabet Color": "DevilAlphabet-Color", "Devil Alphabet Color Text": "DevilAlphabet-ColorText",
+    "Skeleton Alphabet Ink": "SkeletonAlphabet-Ink", "Skeleton Alphabet Ink Text": "SkeletonAlphabet-InkText",
+    "Skeleton Alphabet Color": "SkeletonAlphabet-Color", "Skeleton Alphabet Color Text": "SkeletonAlphabet-ColorText",
   };
   // Palette index of each coat inside the Color fonts (1 = default coat on dark paper).
   const COATS = {
     fox: [["Red", 0], ["Arctic", 2], ["Silver", 3], ["Fennec", 4], ["Mixed", 5]],
     cat: [["Grey tabby", 0], ["Ginger", 2], ["Black", 3], ["Siamese", 4], ["Mixed", 5]],
     dog: [["Golden", 0], ["Beagle", 2], ["Chocolate", 3], ["Black", 4], ["Mixed", 5]],
+    devil: [["Red", 0], ["Imp", 2], ["Shadow", 3], ["Frost", 4], ["Mixed", 5]],
+    skel: [["Bone", 0], ["Glow", 2], ["Midnight", 3], ["Sugar", 4], ["Mixed", 5]],
   };
   const DARK_INK = "#f3ede4";
   const CHARS = {
     Letters: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
     Digits: "0123456789",
     Punctuation: ".,!?'\"‘’“”-–—:;…·•()/+=*#%&@$£€",
-    Emoji: "😂🤣😭😘🥰😍😊😁🥺😅☺🙄😆😉🙂😳😎😢😡😀😴😇🤔🦊🐱❤♥💕💔✨⭐🔥💯🎉✅✔👍🙏👏👋🐾🐈⬛🩹",
+    Emoji: "😂🤣😭😘🥰😍😊😁🥺😅☺🙄😆😉🙂😳😎😢😡😀😴😇🤔🦊🐱🐶😈👿💀❤♥💕💔✨⭐🔥💯🎉✅✔👍🙏👏👋🐾🐈🐕⬛🩹☠",
     // Joined emoji and skin tones (as phones send them). Tones turn paws into fur colours in the Color fonts.
     Combined: ["❤️‍🔥", "❤️‍🩹", "🐈‍⬛", "👍🏻", "👍🏼", "👍🏽", "👍🏾", "👍🏿", "🙏🏻", "🙏🏿", "👏🏼", "👏🏾", "👋🏽", "👋🏿"],
   };
 
   // ---- the family list (as installed: one entry per family name) ----
   const fams = [];
-  const ANIMAL_NAME = { fox: "Fox", cat: "Cat", dog: "Puppy" };
-  for (const animal of ["fox", "cat", "dog"]) {
+  const ANIMAL_NAME = { fox: "Fox", cat: "Cat", dog: "Puppy", devil: "Devil", skel: "Skeleton" };
+  for (const animal of ["fox", "cat", "dog", "devil", "skel"]) {
     const A = ANIMAL_NAME[animal];
     for (const cut of ["display", "text"]) {
       const T = cut === "text" ? " Text" : "";

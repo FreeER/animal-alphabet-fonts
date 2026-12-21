@@ -18,7 +18,7 @@ CASES = [
     ("heart on fire", "❤" + VS16 + ZWJ + "\U0001F525", ["heart_fire"], None),
     ("heart on fire, no VS16", "❤" + ZWJ + "\U0001F525", ["heart_fire"], None),
     ("mending heart", "❤" + VS16 + ZWJ + "\U0001FA79", ["heart_mending"], None),
-    ("black cat", "\U0001F408" + ZWJ + "⬛", ["cat_black"], None),
+    ("black cat", "\U0001F408" + ZWJ + "⬛", ["cat_black"], None),   # cat fonts only (CAT_ONLY)
     ("heart + fire, not joined", "❤\U0001F525", ["uni2764", "u1F525"], None),
     ("cat + square, not joined", "\U0001F408 ⬛", ["u1F408", "space", "uni2B1B"], None),
     ("thumbs up", "\U0001F44D", ["u1F44D"], None),
@@ -28,6 +28,9 @@ CASES = [
     ("heart with VS16", "❤" + VS16, ["uni2764"], None),
     ("tone on a letter (no paw)", "A\U0001F3FD", ["A"], None),
 ]
+
+
+CAT_ONLY = {"black cat", "cat + square, not joined"}   # 🐈 is drawn only by the cat fonts
 
 
 def visible(font_path, text):
@@ -48,14 +51,16 @@ def main(paths):
     bad = 0
     for path in paths:
         color = "COLR" in TTFont(path)
+        cat = "CatAlphabet" in path
+        cases = [c for c in CASES if cat or c[0] not in CAT_ONLY]
         misses = []
-        for label, text, exp_color, exp_ink in CASES:
+        for label, text, exp_color, exp_ink in cases:
             want = exp_color if color or exp_ink is None else exp_ink
             got = visible(path, text)
             if got != want:
                 misses.append(f"    {label}: got {got}, want {want}")
         bad += bool(misses)
-        print(f"{path}: {len(CASES) - len(misses)}/{len(CASES)} cases ok")
+        print(f"{path}: {len(cases) - len(misses)}/{len(cases)} cases ok")
         print("\n".join(misses)) if misses else None
     return 1 if bad else 0
 

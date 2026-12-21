@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name         Fox, Cat & Puppy Alphabet font switcher
+// @name         Animal Alphabet font switcher (Fox, Cat, Puppy, Devil, Skeleton)
 // @namespace    https://github.com/FreeER/animal-alphabet-fonts
-// @version      1.3.0
-// @description  Switch any page's text to the Fox, Cat or Puppy Alphabet fonts: ink or colour, every coat, per site. Alt+Shift+F opens the panel.
+// @version      1.5.0
+// @description  Switch any page's text to the Fox, Cat, Puppy, Devil or Skeleton Alphabet fonts: ink or colour, every coat, per site. Alt+Shift+F opens the panel.
 // @author       FreeER
 // @license      MIT
 // @homepageURL  https://github.com/FreeER/animal-alphabet-fonts
@@ -61,13 +61,21 @@
       label: 'Puppy', file: 'PuppyAlphabet', emoji: '🐶',
       coats: [['Golden', 0], ['Beagle', 2], ['Chocolate', 3], ['Black', 4], ['Mixed', 5]],
     },
+    devil: {
+      label: 'Devil', file: 'DevilAlphabet', emoji: '😈',
+      coats: [['Red', 0], ['Imp', 2], ['Shadow', 3], ['Frost', 4], ['Mixed', 5]],
+    },
+    skeleton: {
+      label: 'Skeleton', file: 'SkeletonAlphabet', emoji: '💀',
+      coats: [['Bone', 0], ['Glow', 2], ['Midnight', 3], ['Sugar', 4], ['Mixed', 5]],
+    },
   };
 
   const DEFAULTS = {
     enabled: false,
     animal: 'fox',
     style: 'color',      // 'ink' | 'color'
-    coat: { fox: 0, cat: 0, puppy: 0 },
+    coat: { fox: 0, cat: 0, puppy: 0, devil: 0, skeleton: 0 },
     cut: 'auto',         // 'auto' (Text for body, display for big headings) | 'text' | 'display'
     scope: 'all',        // 'all' | 'headings'
     emoji: true,         // use the animal emoji from the fonts (also replaces sites' emoji images)

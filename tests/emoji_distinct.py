@@ -52,10 +52,11 @@ def main():
     ap.add_argument("--px", type=int, default=28)
     ap.add_argument("--show", type=int, default=6)
     a = ap.parse_args()
-    faces = list(fa.FACES)
+    all_faces = list(fa.FACES)
     with tempfile.TemporaryDirectory() as td:
-        for animal in ("fox", "cat", "dog"):
+        for animal in ("fox", "cat", "dog", "devil", "skel"):
             fa.OPTS["animal"] = animal
+            faces = [c for c in all_faces if fa.has(c, animal)]
             for mono in (False, True):
                 imgs = [raster(glyph_svg(ch, mono), a.px, td) for ch in faces]
                 n = len(imgs)

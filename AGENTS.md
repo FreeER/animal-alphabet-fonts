@@ -78,7 +78,7 @@ meme's letters) — plus installable fonts. The user wants both animals kept.
   `tests/variants.html` (every coat via CSS palettes, Mixed, a standalone file,
   dark-page override) and `tests/emoji.html` (all emoji in both animals, real
   text with ❤️ (VS16) and 👍🏽 (skin tone), ink font, dark page).
-- `gallery/index.html` — font gallery (also published as a private claude.ai
+- `gallery/index.html` — font gallery with a set filter (Faces / Poses / Line; also published as a private claude.ai
   artifact; the user has the link). Loads the 16 main fonts
   from `fonts/` (published from the project root files via the Artifact
   `files` map) and shows every coat via `@font-palette-values`; republish it
@@ -105,6 +105,8 @@ meme's letters) — plus installable fonts. The user wants both animals kept.
   object-position hides the img, background shows ours) swaps them in. No DOM edits.
   If the page CSP blocks data: images (`securitypolicyviolation`), the rules are dropped.
   Ink in pictures: one colour from page background luminance (`pageInk`).
+  v1.6: `set` = faces | poses | line. Small text (Auto) and emoji always use the Faces Text cut,
+  since Poses and Line have neither; Poses in colour use palette 1 on dark pages (`checkPage`).
   Puppy added (FONT_COMMIT b8f4802). After a font release: bump `FONT_COMMIT` + `@version`.
   Not verified against real Facebook DOM (no login); tested on a mock with its URL shapes. Tested in headless Chrome with a GM shim and a strict CSP;
   not yet tested in Firefox's Tampermonkey sandbox.
@@ -133,11 +135,11 @@ Build + validate: `.venv/bin/python build_font.py && .venv/bin/python -m ots Fox
 Sheets need `rsvg-convert` for PNGs. The sheets' hand-drawn wobble is an SVG
 filter that browsers render jaggedly; share the PNGs.
 
-## Status (2026-12-21)
+## Status (2026-12-27)
 
-In progress: two NEW font sets beside the released ones (user: three separate sets;
+Released in v3.0.0: two NEW font sets beside the released ones (user: three separate sets;
 the released Fox/Cat/Puppy/Devil/Skeleton Alphabet fonts stay as they are). Studies
-in `studies/` (not built into fonts yet):
+in `studies/`:
 - Poses (detailed): `studies/rig.py fox|cat LETTERS --detail` > SVG. A posable animal
   rig (head with muzzle/ears, tubes for body, jointed legs, feet, tails) in natural
   postures that loosely look like each letter; several letters are two animals with
@@ -159,8 +161,25 @@ in `studies/` (not built into fonts yet):
   (`studies/renders/simple/final-{cat,fox,dog,devil,skel}.png`, generator
   `studies/minimal.py`, full log and a 17-point pitfall checklist in
   `studies/PROGRESS-simple.md`). Poses set: fox + cat through three agent phases
-  (latest `studies/renders/p3r7-*`, log `studies/PROGRESS-poses.md`); not built
-  into fonts yet, puppy/devil/skeleton poses not started.
+  and Phase 4, which added puppy, devil and skeleton (`studies/renders/p4final-*`,
+  `p4r8-{devil,skel}`, log `studies/PROGRESS-poses.md`); not built into fonts yet.
+  Phase 5: the devil is now a humanoid imp with its own figure (the Phase 4 one was the
+  cat/fox body in red with horns, against the user's "different color schemes" complaint),
+  skeleton and puppy weak letters redrawn. Current sheets `studies/poses-<creature>.png`.
+  Give reviewers the user's own complaints up front.
+  2026-12-27: building both sets as fonts, in three parallel threads: `build_line.py` >
+  `fonts-line/` (log `studies/PROGRESS-line-fonts.md`), `build_poses.py` > `fonts-poses/`
+  (log `studies/PROGRESS-poses-font.md`), and pose digits/punctuation/new M in `rig.py`
+  ("# Phase 6" in `studies/PROGRESS-poses.md`).
+  Both sets are BUILT and tested (v1.000, 2026-12-27): `fonts-line/` (10 files) and
+  `fonts-poses/` (10 files, `build_poses.py --jobs 2`, ~5 min, needs pyclipper). Pose fonts use
+  contextual kerning, so check them with `tests/poses_spacing.py`, not `tests/collisions.py`.
+  Phase 8 (2026-12-27, before release) redrew the three weakest: cat B (two sitting cats; loaves
+  read as E), puppy E (legs stuck out as the bottom bar; the bone read as a hyphen), fox 8 (hollow
+  trunk like the 0; the curled rings had no legs). RELEASED as v3.0.0 with the user's go-ahead.
+  Phase 7: 19 weak digits/letters redrawn (`--p6` = the old ones). Tests that load page-size
+  screenshots must keep them in uint8 (int64 took over 2 GB of RAM). `studies/rsvg_convert.py` =
+  stand-in for rsvg-convert where only the librsvg library is installed.
 
 v2.600 skeleton + per-creature emoji (user: "a skeleton one after :D", then "not a
 skeleton cat, human-ish skeleton ... spooky gothy themed ... not animal"). Fifth

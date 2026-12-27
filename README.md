@@ -4,13 +4,30 @@ Hand-drawn capitals where every letter is also a **fox**, a **cat**, a **puppy**
 **devil** or a gothy **skeleton**. It started
 from the "it's the alphabet but with cats" meme; every drawing here is original.
 
+There are three separate sets, each with all five creatures:
+
+- **Faces:** letters with faces, ears and tails. The biggest set: ink and colour, a cut for small
+  sizes, bold, extra coats and emoji.
+- **Poses:** whole creatures in natural poses that make the letter, in full colour or ink.
+- **Line:** simple pen-line letters with a little head peeking over a stroke, regular and bold.
+
+### Poses
+
+![Poses fonts](poses-fonts.png)
+
+### Line
+
+![Line fonts](line-fonts.png)
+
+### Faces
+
 ![Fox Alphabet, colour](fox-alphabet-color.png)
 ![Cat Alphabet, colour](cat-alphabet-color.png)
 ![Puppy Alphabet, colour](dog-alphabet-color.png)
 ![Devil Alphabet, colour](devil-alphabet-color.png)
 ![Skeleton Alphabet, colour](skel-alphabet-color.png)
 
-Each font has A–Z (typing lowercase gives the same animals), animal-styled digits and
+Each Faces font has A–Z (typing lowercase gives the same animals), animal-styled digits and
 punctuation (paw-print full stops, tail commas, ear quotes; the puppy's dashes are bones, the
 devil's full stops are hoof prints and its commas horns, the skeleton's full stops are tiny
 skulls), and around 45 emoji per font, drawn in that font's creature, with skin tones and a few
@@ -24,7 +41,7 @@ joined emoji.
 
 ## The fonts
 
-There are 60 families, each in Regular and Bold:
+The Faces set has 60 families, each in Regular and Bold:
 
 | Family | Use it for |
 |---|---|
@@ -41,6 +58,14 @@ There are 60 families, each in Regular and Bold:
 The main fonts are in the repository root. The coat families are in [`variants/`](variants/).
 Apps without colour-font support show the ink drawing instead.
 
+The other two sets have A–Z (lowercase types the same letters), 0–9 and punctuation, but no emoji:
+
+| Family | Files | Use it for |
+|---|---|---|
+| **Fox / Cat / Puppy / Devil / Skeleton Alphabet Poses** | [`fonts-poses/`](fonts-poses/) `…-Color.ttf` | Full-colour headlines, about 32px and up (fox, cat and puppy from about 24px). One weight. Palette 0 is for light pages, 1 for dark pages. |
+| **… Alphabet Poses Ink** | [`fonts-poses/`](fonts-poses/) `…-Ink.ttf` | The same drawings in one colour, 32px and up. |
+| **… Alphabet Line** | [`fonts-line/`](fonts-line/) | One colour, regular and bold, about 24px and up. |
+
 ## Install
 
 - **Linux:** copy the `.ttf` files to `~/.local/share/fonts/`, then run `fc-cache -f`.
@@ -56,7 +81,7 @@ Apps without colour-font support show the ink drawing instead.
 h1 { font-family: "Fox Alphabet Color"; }
 ```
 
-Every coat is a palette inside each Color font:
+Every coat is a palette inside each Faces Color font:
 
 | Palette | Fox | Cat | Puppy | Devil | Skeleton |
 |---|---|---|---|---|---|
@@ -87,13 +112,13 @@ h1 { font-palette: --arctic; }
 [`userscript/animal-alphabet-fonts.user.js`](userscript/animal-alphabet-fonts.user.js) is a
 userscript for Tampermonkey or Violentmonkey. Install it from
 [this link](https://raw.githubusercontent.com/FreeER/animal-alphabet-fonts/main/userscript/animal-alphabet-fonts.user.js),
-then press **Alt+Shift+F** on any page to pick a creature (fox, cat, puppy, devil or skeleton), ink or colour, a coat and a size, for
+then press **Alt+Shift+F** on any page to pick a creature (fox, cat, puppy, devil or skeleton), the set (faces, poses or line), ink or colour, a coat and a size, for
 every site or just the one you're on. Code, editors and icon fonts are left alone. On sites that
 show emoji as images (Facebook, Twemoji sites) it swaps in the animal emoji too.
 
 ## Emoji
 
-The fonts draw these emoji themselves:
+The Faces fonts draw these emoji themselves:
 
 😂 🤣 😭 😘 🥰 😍 😊 😁 🥺 😅 ☺ 🙄 😆 😉 🙂 😳 😎 😢 😡 😀 😴 😇 🤔 🦊 🐱 🐶 😈 👿 💀 ❤ ♥ 💕 💔 ✨ ⭐ 🔥 💯 🎉 ✅ ✔ 👍 🙏 👏 👋 🐾 🐈 🐕 ⬛ 🩹 ☠
 
@@ -116,12 +141,15 @@ Where they show up:
 
 ## Building from source
 
-The drawings live in `fox_alphabet.py` (Python, in a 100-unit cell per glyph). `build_font.py`
+The Faces drawings live in `fox_alphabet.py` (Python, in a 100-unit cell per glyph), the Poses in
+`studies/rig.py` and the Line letters in `studies/minimal.py`. `build_font.py`
 turns them into the fonts with fontTools and skia-pathops.
 
 ```sh
 uv venv .venv && uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/python build_font.py                      # all 40 main fonts + variants/
+.venv/bin/python build_poses.py --jobs 2            # fonts-poses/ (about 5 minutes)
+.venv/bin/python build_line.py                      # fonts-line/
 python3 fox_alphabet.py > sheet.svg                 # a specimen sheet (--cat, --dog, --devil, --skel, --mono, --extras, --emoji, --coat NAME)
 ```
 
@@ -134,6 +162,8 @@ Tests (in `tests/`):
 | `shaping.py` | Joined emoji and skin tones combine, using HarfBuzz. |
 | `legibility.py` | OCR reading test at 16–48px, using tesseract. |
 | `emoji_distinct.py` | How distinct the emoji faces are at small sizes. |
+| `poses_content.py`, `poses_spacing.py`, `poses_compare.py` | Poses: coverage, no touching letters, and the font against the drawings. |
+| `line_fonts.py`, `line_legibility.py` | Line: coverage, spacing and an OCR reading test. |
 
 To check browser loading:
 

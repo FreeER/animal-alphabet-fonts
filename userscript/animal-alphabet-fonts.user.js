@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Animal Alphabet font switcher (Fox, Cat, Puppy, Devil, Skeleton)
 // @namespace    https://github.com/FreeER/animal-alphabet-fonts
-// @version      1.5.0
-// @description  Switch any page's text to the Fox, Cat, Puppy, Devil or Skeleton Alphabet fonts: ink or colour, every coat, per site. Alt+Shift+F opens the panel.
+// @version      1.6.0
+// @description  Switch any page's text to the Fox, Cat, Puppy, Devil or Skeleton Alphabet fonts: faces, whole-body poses or simple line letters, ink or colour, every coat, per site. Alt+Shift+F opens the panel.
 // @author       FreeER
 // @license      MIT
 // @homepageURL  https://github.com/FreeER/animal-alphabet-fonts
@@ -71,9 +71,14 @@
     },
   };
 
+  // Three sets of drawings. Poses and Line have no emoji and no small-size cut, so small
+  // text and emoji use the Faces fonts of the same creature. Poses has one weight; Line is ink only.
+  const SETS = { faces: 'Faces', poses: 'Poses', line: 'Line' };
+
   const DEFAULTS = {
     enabled: false,
     animal: 'fox',
+    set: 'faces',        // 'faces' | 'poses' | 'line'
     style: 'color',      // 'ink' | 'color'
     coat: { fox: 0, cat: 0, puppy: 0, devil: 0, skeleton: 0 },
     cut: 'auto',         // 'auto' (Text for body, display for big headings) | 'text' | 'display'
@@ -126,6 +131,7 @@
     const out = { ...clone(DEFAULTS), ...clone(base || {}), ...clone(over || {}) };
     out.coat = { ...DEFAULTS.coat, ...((base && base.coat) || {}), ...((over && over.coat) || {}) };
     if (!ANIMALS[out.animal]) out.animal = DEFAULTS.animal;
+    if (!SETS[out.set]) out.set = DEFAULTS.set;
     out.scale = clampScale(out.scale);
     return out;
   }
@@ -190,13 +196,16 @@
     return fileCache.get(name);
   }
 
-  function fileName(animal, style, text, bold) {
+  function fileName({ animal, set, style, text, bold }) {
+    const name = ANIMALS[animal].label;
+    if (set === 'poses') return `fonts-poses/${name}Poses-${style === 'color' ? 'Color' : 'Ink'}.ttf`;
+    if (set === 'line') return `fonts-line/${name}Line-${bold ? 'Bold' : 'Regular'}.ttf`;
     return `${ANIMALS[animal].file}-${style === 'color' ? 'Color' : 'Ink'}${text ? 'Text' : ''}${bold ? '-Bold' : ''}.ttf`;
   }
-  /** A face: {animal, style, text, bold, emoji, scale, coat}. Family names carry every
+  /** A face: {animal, set, style, text, bold, emoji, scale, coat}. Family names carry every
    *  setting baked into the font, so changing one registers a new family. */
   function familyName(f) {
-    return `AAF ${ANIMALS[f.animal].label} ${f.style === 'color' ? `Color C${f.coat}` : 'Ink'}${f.text ? ' Text' : ''}`
+    return `AAF ${ANIMALS[f.animal].label} ${f.set === 'faces' ? '' : `${SETS[f.set]} `}${f.style === 'color' ? `Color C${f.coat}` : 'Ink'}${f.text ? ' Text' : ''}`
       + `${f.emoji ? '' : ' NoEmoji'}${f.scale !== 100 ? ` S${f.scale}` : ''}`;
   }
 
@@ -234,12 +243,14 @@
    * colour) with 0xFFFF, the text's own colour, so they follow each element's colour:
    * light on dark sites, blue in links; (2) make the chosen coat palette 0, so the
    * coat shows without CSS palettes (canvas drawing can't pick palettes).
+   * The Poses fonts keep their own outline colours (gradients); there `coat` is 1 on
+   * dark pages, the palette with a light ring round every drawing.
    */
-  function prepareColour(buf, coat) {
+  function prepareColour(buf, coat, keepInk) {
     const out = buf.slice(0);
     const v = new DataView(out);
     const colr = findTable(v, 0x434f4c52);                       // 'COLR'
-    if (colr) {
+    if (colr && !keepInk) {
       const layers = colr.at + v.getUint32(colr.at + 8);
       const count = v.getUint16(colr.at + 12);
       for (let k = 0; k < count; k++) {
@@ -284,14 +295,14 @@
     const key = faceKey(f);
     const { style, emoji, scale } = f;
     if (!faceCache.has(key)) {
-      const desc = { weight: f.bold ? '700' : '400', style: 'normal', display: 'swap' };
+      const desc = { weight: f.set === 'poses' ? '100 900' : f.bold ? '700' : '400', style: 'normal', display: 'swap' };
       if (!emoji) desc.unicodeRange = TEXT_RANGE;
       // size-adjust scales only these glyphs, relative to the element's font size,
       // so it works like em: small and large text grow by the same ratio, and
       // fallback fonts and the page's own sizes are untouched.
       if (scale !== 100) desc.sizeAdjust = `${scale}%`;
-      const p = fetchFile(fileName(f.animal, style, f.text, f.bold)).then(async (raw) => {
-        const buf = style === 'color' ? prepareColour(raw, f.coat) : raw;
+      const p = fetchFile(fileName(f)).then(async (raw) => {
+        const buf = style === 'color' ? prepareColour(raw, f.coat, f.set === 'poses') : raw;
         const add = (face) => {
           // Settings changed while this was loading (e.g. size pressed several times).
           if (keepKeys && !keepKeys.has(key)) { faceCache.delete(key); return; }
@@ -326,14 +337,20 @@
       faceCache.delete(key);
     }
   }
+  let darkPage = false;          // for the Poses fonts' dark-page palette; see checkPage()
   function faceOf(s, text, bold) {
+    const set = text ? 'faces' : s.set;                          // small sizes: always the Text cut
+    const style = s.set === 'line' ? 'ink' : s.style;
+    let coat = 0;
+    if (style === 'color') coat = set === 'poses' ? Number(darkPage) : s.set === 'faces' ? (s.coat[s.animal] ?? 0) : 0;
     return {
-      animal: s.animal, style: s.style, text, bold, emoji: s.emoji, scale: s.scale,
-      coat: s.style === 'color' ? (s.coat[s.animal] ?? 0) : 0,
+      animal: s.animal, set, style, text, bold: bold && set !== 'poses', emoji: s.emoji, scale: s.scale, coat,
     };
   }
+  /** The face that has the emoji: Poses and Line have none, so they borrow the Text cut's. */
+  function emojiFace(s) { return faceOf(s, s.cut !== 'display' || s.set !== 'faces', false); }
   function wantedFaces(s, bothWeights) {
-    const cuts = s.cut === 'auto' ? [true, false] : [s.cut !== 'display'];
+    const cuts = s.cut === 'auto' || (s.cut === 'display' && s.set !== 'faces') ? [true, false] : [s.cut !== 'display'];
     const out = [];
     for (const text of cuts) for (const bold of bothWeights ? [false, true] : [false]) out.push(faceOf(s, text, bold));
     return out;
@@ -398,9 +415,9 @@
 }`;
   }
   async function renderEmojiCss(s) {
-    const face = faceOf(s, s.cut !== 'display', false);
+    const face = emojiFace(s);
     const family = familyName(face);
-    const cps = fontCodepoints(await fetchFile(fileName(face.animal, face.style, face.text, false)));
+    const cps = fontCodepoints(await fetchFile(fileName(face)));
     const ink = pageInk();
     const px = 48;
     const font = `${px}px "${family}"`;
@@ -426,7 +443,7 @@
   /** (Re)draw the emoji pictures when the font, coat or page darkness changed. */
   async function refreshEmoji(s, key) {
     const wanted = s.emoji && s.scope === 'all' && !emojiBlocked;
-    const want = wanted ? `${familyName(faceOf(s, s.cut !== 'display', false))}|${pageInk()}` : '';
+    const want = wanted ? `${familyName(emojiFace(s))}|${pageInk()}` : '';
     if (want === emojiFor) return;
     const r = wanted ? await renderEmojiCss(s) : { css: '', count: 0, key: '' };
     if (JSON.stringify(effective()) !== key) return;    // settings moved on meanwhile
@@ -463,14 +480,16 @@
   function plan(s) {
     const body = familyName(faceOf(s, s.cut !== 'display', false));
     const big = familyName(faceOf(s, s.cut === 'text', false));
-    return { body, big };
+    // Characters Poses and Line don't draw (emoji, brackets) come from the Faces fonts.
+    const rest = s.set === 'faces' ? '' : `"${familyName(emojiFace(s))}", `;
+    return { body, big, rest };
   }
   function buildCss(s, shadow) {
     const p = plan(s);
     const skip = skipList(s);
     // :not(#a#b) adds ID-level specificity so ordinary site !important rules lose.
     const boost = ':not(#aaf-x#aaf-y)';
-    const fallback = 'system-ui, sans-serif';
+    const fallback = `${p.rest}system-ui, sans-serif`;
     const everything = shadow ? '*' : 'body, body *';
     const headings = 'h1, h2, h3, h4, h5, h6, [role="heading"]';
     const scope = s.scope === 'headings'
@@ -604,9 +623,16 @@
 
   // --------------------------------------------------------------- apply --
   let applied = '';
+  /** Poses in colour have a palette for dark pages: look again once the page has its colours. */
+  function checkPage() {
+    const s = effective();
+    if (!s.enabled || s.set !== 'poses' || s.style !== 'color') return;
+    if ((pageInk() === INK.light) !== darkPage) { applied = ''; apply(); }
+  }
   function apply() {
     const s = effective();
     const key = JSON.stringify(s);
+    darkPage = pageInk() === INK.light;
     if (!s.enabled) {
       if (applied) { setDocCss(''); stopShadowWatch(); applied = ''; }
       setStatus('Off');
@@ -672,6 +698,8 @@
 .seg { display: flex; background: var(--chip); border-radius: 8px; padding: 2px; gap: 2px; }
 .seg button { flex: 1; white-space: nowrap; min-width: 0; border: 0; background: transparent; color: var(--fg); font: inherit; padding: 4px 4px; border-radius: 6px; cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--bg); box-shadow: 0 1px 3px rgba(0,0,0,.18); font-weight: 600; }
+.seg.wrap { flex-wrap: wrap; }
+.seg.wrap button { flex: 1 0 30%; }
 select, input[type=text] { font: inherit; color: var(--fg); background: var(--chip); border: 1px solid var(--line); border-radius: 7px; padding: 4px 6px; width: 100%; box-sizing: border-box; }
 label.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
 .switch { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: var(--chip); border-radius: 10px; margin-bottom: 8px; }
@@ -692,8 +720,8 @@ details summary { cursor: pointer; color: var(--muted); margin: 8px 0 4px; }
 .hint { color: var(--muted); font-size: 11.5px; margin-top: 3px; }
 `;
 
-  function seg(options, value, onPick) {
-    return h('div', { class: 'seg', role: 'group' },
+  function seg(options, value, onPick, wrap) {
+    return h('div', { class: wrap ? 'seg wrap' : 'seg', role: 'group' },
       options.map(([v, label]) => h('button', {
         type: 'button', 'aria-pressed': String(v === value), onclick: () => onPick(v),
       }, label)));
@@ -721,7 +749,7 @@ details summary { cursor: pointer; color: var(--muted); margin: 8px 0 4px; }
       const site = hasOverride();
       const a = ANIMALS[s.animal];
       const p = plan(s);
-      const css = `.preview { font-family: "${p.big}", system-ui; } .preview small { font-family: "${p.body}", system-ui; }`;
+      const css = `.preview { font-family: "${p.big}", ${p.rest}system-ui; } .preview small { font-family: "${p.body}", ${p.rest}system-ui; }`;
       if (previewSheet) previewSheet.replaceSync(css); else previewStyle.textContent = css;
       // Preview fonts load even while the page itself is switched off.
       const previewFaces = wantedFaces(s, false);
@@ -740,14 +768,20 @@ details summary { cursor: pointer; color: var(--muted); margin: 8px 0 4px; }
             'aria-label': 'Use the fonts', onclick: () => save({ enabled: !s.enabled }),
           })),
         h('div', { class: 'row' }, h('span', {}, 'Animal'),
-          seg(Object.entries(ANIMALS).map(([k, v]) => [k, `${v.emoji} ${v.label}`]), s.animal, (v) => save({ animal: v }))),
-        h('div', { class: 'row' }, h('span', {}, 'Style'),
-          seg([['color', 'Colour'], ['ink', 'Ink']], s.style, (v) => save({ style: v }))),
-        s.style === 'color' ? h('div', { class: 'row' }, h('span', {}, 'Coat'),
+          seg(Object.entries(ANIMALS).map(([k, v]) => [k, `${v.emoji} ${v.label}`]), s.animal, (v) => save({ animal: v }), true)),
+        h('div', { class: 'row' }, h('span', {}, 'Letters'),
+          seg(Object.entries(SETS), s.set, (v) => save({ set: v }))),
+        s.set !== 'line' ? h('div', { class: 'row' }, h('span', {}, 'Style'),
+          seg([['color', 'Colour'], ['ink', 'Ink']], s.style, (v) => save({ style: v }))) : null,
+        s.style === 'color' && s.set === 'faces' ? h('div', { class: 'row' }, h('span', {}, 'Coat'),
           h('select', { onchange: (e) => save({ coat: { ...s.coat, [s.animal]: Number(e.target.value) } }) },
             a.coats.map(([name, idx]) => h('option', { value: idx, selected: idx === (s.coat[s.animal] ?? 0) }, name)))) : null,
         h('div', { class: 'row' }, h('span', {}, 'Size cut'),
           seg([['auto', 'Auto'], ['text', 'Text'], ['display', 'Display']], s.cut, (v) => save({ cut: v }))),
+        s.set !== 'faces' ? h('div', { class: 'hint' }, s.cut === 'display'
+          ? `${SETS[s.set]} letters everywhere. They need big text, about 24–32px or more, to be readable.`
+          : s.cut === 'text' ? `The Text cut has no ${SETS[s.set]} letters. Pick Auto or Display to see them.`
+            : `${SETS[s.set]} letters for big headings, small text stays easy to read. Pick Display for ${SETS[s.set]} everywhere.`) : null,
         h('div', { class: 'row' }, h('span', {}, 'Size'),
           h('div', { class: 'size' },
             h('button', {
@@ -818,6 +852,8 @@ details summary { cursor: pointer; color: var(--muted); margin: 8px 0 4px; }
 
   // ------------------------------------------------------------- wiring --
   apply();
+  document.addEventListener('DOMContentLoaded', checkPage);
+  window.addEventListener('load', checkPage);
 
   // Other tabs changing settings.
   if (typeof GM_addValueChangeListener === 'function') {

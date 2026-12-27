@@ -1,4 +1,11 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Animal Alphabet Fonts</title>
+<meta name="claude:search" content="Font gallery and type tester for the Animal Alphabet Fonts: novelty lettering drawn as foxes, cats, puppies, devils and skeletons. Type your own words, filter by creature, set (faces, whole-body poses, simple line), ink or colour, size and light or dark paper, then copy the name or CSS or download the font files.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -161,11 +168,14 @@ code { font-family: var(--font-mono); font-size: .92em; }
 @media (max-width: 560px) { .count { margin-left: 0; width: 100%; } #size { width: 110px; } }
 </style>
 <style id="faces"></style>
+</head>
+<body>
 
 <header class="top wrap">
   <h1 class="hero"><span class="fx">Fox</span><span class="amp">,</span><span class="ct">Cat</span><span class="amp">,</span><span class="pp">Puppy</span><span class="amp">,</span><span class="dv">Devil</span><span class="amp">&amp;</span><span class="sk">Skeleton</span></h1>
-  <p class="lede">Every family in the set: <b>5 creatures</b>, one-colour <b>Ink</b> and <b>Color</b> fonts, a display cut and a
-    <b>Text</b> cut for small sizes, and every coat. Type below to try your own words.</p>
+  <p class="lede"><b>5 creatures</b>, three sets of fonts. <b>Faces</b>: letters with faces and tails, a
+    <b>Text</b> cut for small sizes, emoji and every coat. <b>Poses</b>: whole creatures posing as the letters.
+    <b>Line</b>: simple pen lines. Type below to try your own words.</p>
   <div class="downloads">
     <a class="dlbtn" id="dlAll" target="_blank" rel="noopener">Download all fonts (.zip)</a>
     <a class="dlbtn ghost" id="dlRepo" target="_blank" rel="noopener">Source on GitHub</a>
@@ -187,6 +197,9 @@ code { font-family: var(--font-mono); font-size: .92em; }
     <div class="row">
       <span class="seg" role="group" aria-label="Animal" data-filter="animal">
         <button type="button" data-v="all" aria-pressed="true">All</button><button type="button" data-v="fox" aria-pressed="false">Fox</button><button type="button" data-v="cat" aria-pressed="false">Cat</button><button type="button" data-v="dog" aria-pressed="false">Puppy</button><button type="button" data-v="devil" aria-pressed="false">Devil</button><button type="button" data-v="skel" aria-pressed="false">Skeleton</button>
+      </span>
+      <span class="seg" role="group" aria-label="Set" data-filter="set">
+        <button type="button" data-v="all" aria-pressed="true">All sets</button><button type="button" data-v="faces" aria-pressed="false">Faces</button><button type="button" data-v="poses" aria-pressed="false">Poses</button><button type="button" data-v="line" aria-pressed="false">Line</button>
       </span>
       <span class="seg" role="group" aria-label="Kind" data-filter="kind">
         <button type="button" data-v="all" aria-pressed="true">All</button><button type="button" data-v="ink" aria-pressed="false">Ink</button><button type="button" data-v="color" aria-pressed="false">Color</button>
@@ -274,6 +287,14 @@ h1 { font-family: "Fox Alphabet Color";
     "Skeleton Alphabet Ink": "SkeletonAlphabet-Ink", "Skeleton Alphabet Ink Text": "SkeletonAlphabet-InkText",
     "Skeleton Alphabet Color": "SkeletonAlphabet-Color", "Skeleton Alphabet Color Text": "SkeletonAlphabet-ColorText",
   };
+  // The Poses (one weight) and Line (ink only) sets, each in its own folder.
+  for (const A of ["Fox", "Cat", "Puppy", "Devil", "Skeleton"]) {
+    FILES[`${A} Alphabet Poses`] = `fonts-poses/${A}Poses-Color`;
+    FILES[`${A} Alphabet Poses Ink`] = `fonts-poses/${A}Poses-Ink`;
+    FILES[`${A} Alphabet Line`] = `fonts-line/${A}Line`;
+  }
+  const regular = file => file + (file.startsWith("fonts-line/") ? "-Regular" : "");
+  const oneWeight = file => file.startsWith("fonts-poses/");
   // Palette index of each coat inside the Color fonts (1 = default coat on dark paper).
   const COATS = {
     fox: [["Red", 0], ["Arctic", 2], ["Silver", 3], ["Fennec", 4], ["Mixed", 5]],
@@ -297,12 +318,15 @@ h1 { font-family: "Fox Alphabet Color";
   const ANIMAL_NAME = { fox: "Fox", cat: "Cat", dog: "Puppy", devil: "Devil", skel: "Skeleton" };
   for (const animal of ["fox", "cat", "dog", "devil", "skel"]) {
     const A = ANIMAL_NAME[animal];
+    fams.push({ animal, set: "poses", kind: "color", cut: "display", name: `${A} Alphabet Poses`, base: `${A} Alphabet Poses`, coat: null, pal: 0 });
+    fams.push({ animal, set: "poses", kind: "ink", cut: "display", name: `${A} Alphabet Poses Ink`, base: `${A} Alphabet Poses Ink`, coat: null, pal: null });
+    fams.push({ animal, set: "line", kind: "ink", cut: "display", name: `${A} Alphabet Line`, base: `${A} Alphabet Line`, coat: null, pal: null });
     for (const cut of ["display", "text"]) {
       const T = cut === "text" ? " Text" : "";
-      fams.push({ animal, kind: "ink", cut, name: `${A} Alphabet Ink${T}`, base: `${A} Alphabet Ink${T}`, coat: null, pal: null });
+      fams.push({ animal, set: "faces", kind: "ink", cut, name: `${A} Alphabet Ink${T}`, base: `${A} Alphabet Ink${T}`, coat: null, pal: null });
       COATS[animal].forEach(([coat, pal], i) => {
         const name = i === 0 ? `${A} Alphabet Color${T}` : `${A} Alphabet Color${T} ${coat.replace(/\b\w/g, c => c.toUpperCase())}`;
-        fams.push({ animal, kind: "color", cut, name, base: `${A} Alphabet Color${T}`, coat, pal });
+        fams.push({ animal, set: "faces", kind: "color", cut, name, base: `${A} Alphabet Color${T}`, coat, pal });
       });
     }
   }
@@ -311,7 +335,8 @@ h1 { font-family: "Fox Alphabet Color";
   // ---- @font-face + one palette rule per colour family, for light and dark paper ----
   let css = "";
   for (const [family, file] of Object.entries(FILES)) {
-    css += `@font-face{font-family:"${family}";font-weight:400;font-display:swap;src:url(fonts/${file}.ttf) format("truetype")}\n`;
+    css += `@font-face{font-family:"${family}";font-weight:${oneWeight(file) ? "400 700" : 400};font-display:swap;src:url(fonts/${regular(file)}.ttf) format("truetype")}\n`;
+    if (oneWeight(file)) continue;
     css += `@font-face{font-family:"${family}";font-weight:700;font-display:swap;src:url(fonts/${file}-Bold.ttf) format("truetype")}\n`;
   }
   for (const f of fams.filter(f => f.kind === "color")) {
@@ -324,7 +349,7 @@ h1 { font-family: "Fox Alphabet Color";
   document.getElementById("faces").textContent = css;
 
   // ---- state ----
-  const state = { animal: "all", kind: "all", cut: "all", weight: "400", paper: "light", size: 40,
+  const state = { animal: "all", set: "all", kind: "all", cut: "all", weight: "400", paper: "light", size: 40,
                   text: document.getElementById("text").value, map: "Fox Alphabet Color" };
   try {
     const saved = JSON.parse(localStorage.getItem("fox-cat-gallery") || "null");
@@ -352,8 +377,9 @@ h1 { font-family: "Fox Alphabet Color";
     el.style.fontPalette = f.kind === "color" ? `--${slug(f.name)}${state.paper === "dark" ? "-dark" : ""}` : "normal";
   }
   function cssSnippet(f) {
-    const file = FILES[f.base] + (state.weight === "700" ? "-Bold" : "");
-    let s = `@font-face {\n  font-family: "${f.base}";\n  src: url(${file}.ttf);${state.weight === "700" ? "\n  font-weight: 700;" : ""}\n}\n`;
+    const bold = state.weight === "700" && f.set !== "poses";
+    const file = bold ? FILES[f.base] + "-Bold" : regular(FILES[f.base]);
+    let s = `@font-face {\n  font-family: "${f.base}";\n  src: url(${file}.ttf);${bold ? "\n  font-weight: 700;" : ""}\n}\n`;
     if (f.kind === "color" && f.pal !== 0) {
       s += `@font-palette-values --${slug(f.coat)} {\n  font-family: "${f.base}";\n  base-palette: ${f.pal};\n}\n`;
       s += `.fancy { font-family: "${f.base}"; font-palette: --${slug(f.coat)}; }`;
@@ -367,11 +393,11 @@ h1 { font-family: "Fox Alphabet Color";
   const cards = fams.map(f => {
     const card = document.createElement("article");
     card.className = "card";
-    const tags = [ANIMAL_NAME[f.animal], f.kind === "ink" ? "Ink" : "Color", f.cut === "text" ? "Text cut" : "Display"];
+    const tags = [ANIMAL_NAME[f.animal], f.kind === "ink" ? "Ink" : "Color", f.set === "poses" ? "Poses" : f.set === "line" ? "Line" : f.cut === "text" ? "Text cut" : "Display"];
     card.innerHTML = `
       <div class="card-head"><span class="fam"></span>${tags.map(t => `<span class="tag">${t}</span>`).join("")}${f.coat ? `<span class="tag coat"></span>` : ""}</div>
       <div class="sheet"></div>
-      <div class="card-foot"><span class="use">${f.cut === "text" ? "Best at 14–32px" : "Best at 32px and up"}</span>
+      <div class="card-foot"><span class="use">${f.cut === "text" ? "Best at 14–32px" : f.set === "line" ? "Best at 24px and up" : "Best at 32px and up"}</span>
         <button class="mini" type="button" data-act="name">Copy name</button>
         <button class="mini" type="button" data-act="css">Copy CSS</button>
         <button class="mini" type="button" data-act="map">All characters</button>
@@ -380,8 +406,9 @@ h1 { font-family: "Fox Alphabet Color";
     card.querySelector(".fam").textContent = f.name;
     // the downloadable file for this exact family: coats are separate files in variants/
     const stem = f.coat && f.pal !== 0 ? `variants/${FILES[f.base]}-${f.coat.replace(/\b\w/g, c => c.toUpperCase()).replace(/ /g, "")}` : FILES[f.base];
-    card.querySelector('[data-dl="400"]').href = RAW + stem + ".ttf";
-    card.querySelector('[data-dl="700"]').href = RAW + stem + "-Bold.ttf";
+    card.querySelector('[data-dl="400"]').href = RAW + regular(stem) + ".ttf";
+    if (f.set === "poses") card.querySelector('[data-dl="700"]').remove();
+    else card.querySelector('[data-dl="700"]').href = RAW + stem + "-Bold.ttf";
     if (f.coat) card.querySelector(".tag.coat").textContent = f.coat;
     card.querySelector('[data-act="name"]').addEventListener("click", () => copy(f.name, `“${f.name}”`));
     card.querySelector('[data-act="css"]').addEventListener("click", () => copy(cssSnippet(f), "CSS"));
@@ -398,7 +425,7 @@ h1 { font-family: "Fox Alphabet Color";
     document.body.classList.toggle("paper-light", state.paper !== "dark");
     let shown = 0;
     for (const { f, card, sheet } of cards) {
-      const ok = (state.animal === "all" || f.animal === state.animal) && (state.kind === "all" || f.kind === state.kind)
+      const ok = (state.animal === "all" || f.animal === state.animal) && (state.set === "all" || f.set === state.set) && (state.kind === "all" || f.kind === state.kind)
         && (state.cut === "all" || f.cut === state.cut);
       card.hidden = !ok;
       if (!ok) continue;
@@ -429,6 +456,7 @@ h1 { font-family: "Fox Alphabet Color";
     const host = document.getElementById("cells");
     host.textContent = "";
     for (const [group, chars] of Object.entries(CHARS)) {
+      if (f.set !== "faces" && (group === "Emoji" || group === "Combined")) continue;   // no emoji in Poses and Line
       const box = document.createElement("div"); box.className = "map-group";
       const list = Array.isArray(chars) ? chars : [...chars];
       const h = document.createElement("h3"); h.textContent = `${group} · ${list.length}`; box.appendChild(h);
@@ -462,3 +490,5 @@ h1 { font-family: "Fox Alphabet Color";
   render();
 })();
 </script>
+</body>
+</html>

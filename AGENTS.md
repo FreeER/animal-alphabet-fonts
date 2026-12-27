@@ -107,7 +107,7 @@ meme's letters) — plus installable fonts. The user wants both animals kept.
   Ink in pictures: one colour from page background luminance (`pageInk`).
   v1.6: `set` = faces | poses | line. Small text (Auto) and emoji always use the Faces Text cut,
   since Poses and Line have neither; Poses in colour use palette 1 on dark pages (`checkPage`).
-  Puppy added (FONT_COMMIT b8f4802). After a font release: bump `FONT_COMMIT` + `@version`.
+  Puppy added (v1.4). After a font release: bump `FONT_COMMIT` + `@version`.
   Not verified against real Facebook DOM (no login); tested on a mock with its URL shapes. Tested in headless Chrome with a GM shim and a strict CSP;
   not yet tested in Firefox's Tampermonkey sandbox.
 - Installed copies (2026-12-21, user asked "add to my fonts"): all 48 files in
